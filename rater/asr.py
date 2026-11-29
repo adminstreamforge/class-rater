@@ -8,9 +8,6 @@ import numpy as np
 from .media import SR
 from .types import Segment, Transcript
 
-# Domain hint for the decoder. Without it Whisper base hears "knight" as "night" (0/8 on the mock class; 8/8 with it).
-CHESS_HOTWORDS = "chess class: knight, bishop, rook, pawn, queen, king, check, checkmate, castling, fork, lichess"
-
 
 def plan_windows(duration_s: float, budget_s: float, head_s: float = 720.0, tail_s: float = 600.0,
                  win_s: float = 120.0) -> list[tuple[float, float]]:
@@ -72,8 +69,8 @@ class Transcriber:
             chunk = audio[int(a * SR): int(b * SR)]
             segs, _ = self.model.transcribe(
                 chunk, language=lang if translate else "en", task="translate" if translate else "transcribe",
-                vad_filter=True, word_timestamps=True, beam_size=1, condition_on_previous_text=False,
-                hotwords=CHESS_HOTWORDS)
+                vad_filter=True, word_timestamps=True, beam_size=1, condition_on_previous_text=False)
+            # No hotwords/initial_prompt: on real class audio they made Whisper base 3x slower and drop words.
             for s in segs:
                 words = [(a + w.start, a + w.end, w.word) for w in (s.words or [])]
                 segments.extend(split_on_pauses(words) if words else [Segment(a + s.start, a + s.end, s.text.strip())])

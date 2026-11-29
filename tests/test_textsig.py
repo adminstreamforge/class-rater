@@ -55,3 +55,11 @@ def test_phrase_lists_are_all_strings():
     from rater.textsig import PHRASES
     bad = [(k, w) for k, v in PHRASES.items() if isinstance(v, list) for w in v if not isinstance(w, str)]
     assert bad == []
+
+
+def test_lesson_start_counts_misheard_knight():
+    """Whisper base often writes 'knight' as 'night'; in a chess class that is the piece, not the time of day."""
+    segs = [S(0, "Hello everyone"), S(120, "The night jumps over."), S(125, "Can the night go there?"),
+            S(130, "Yes, the night and the queen.")]
+    v, _ = lesson_start_min(segs, t0=0)
+    assert v is not None and abs(v - 2.0) < 0.01

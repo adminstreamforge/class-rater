@@ -38,12 +38,13 @@ class _FakeWhisper:
         return iter([]), _Info()
 
 
-def test_transcriber_gives_whisper_the_chess_vocabulary():
-    """Without a hint, Whisper base hears 'knight' as 'night' (0/8 on the mock class); with it, 8/8."""
+def test_transcriber_does_not_use_hotwords():
+    """hotwords fixed 'knight' on the TTS mock but, on 10 min of real class audio, made Whisper base 3.2x slower,
+    dropped 29% of the words and forced temperature fallbacks up to 1.0. The mishearing is handled in textsig."""
     import numpy as np
     from rater.asr import Transcriber
     t = Transcriber.__new__(Transcriber)
     t.model = _FakeWhisper()
     t.transcribe(np.zeros(16000 * 30, np.float32), budget_s=3600)
     decode_calls = [c for c in t.model.calls if c.get("word_timestamps")]
-    assert decode_calls and all("knight" in c.get("hotwords", "") for c in decode_calls)
+    assert decode_calls and all("hotwords" not in c and "initial_prompt" not in c for c in decode_calls)

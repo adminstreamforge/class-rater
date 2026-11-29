@@ -36,7 +36,8 @@ recap:
   - '\b(recap|revise|revision|summary|summari[sz]e)\b'
   - '\bin today''?s class\b'
 goodbye: ['\bbye\b', '\bsee you\b', '\bnext class\b', '\btake care\b', '\bgood ?night\b', '\bthank you\b']
-chess_terms: [pawn, pawns, knight, knights, bishop, bishops, rook, rooks, queen, queens, king, kings, castle, castling,
+# 'night(s)': Whisper base often mishears 'knight'.
+chess_terms: [pawn, pawns, knight, knights, night, nights, bishop, bishops, rook, rooks, queen, queens, king, kings, castle, castling,
   check, checkmate, mate, stalemate, board, square, squares, diagonal, puzzle, puzzles, opening, endgame,
   capture, captures, piece, pieces, fork, pin, skewer, move, moves, attack, defend, lichess, chess]
 prototypes:
