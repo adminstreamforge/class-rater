@@ -90,3 +90,18 @@ def test_single_voice_class_is_not_split_in_half():
         segs.append(Segment(i * 10, i * 10 + 3, "t")); emb[len(segs) - 1] = _mix(1.0, 0.0, noise=0.03)
     assign_roles(segs, emb)
     assert {s.role for s in segs} == {"teacher"}
+
+
+def test_embedding_reports_progress_so_the_page_stays_connected():
+    """Regression: on the host, a real 45-minute class's voice split ran for minutes without a progress update and
+    the browser session was reset before the report arrived."""
+    import numpy as np
+    from rater.speakers import embed_segments
+    from rater.types import Segment
+
+    class _E:
+        def embed(self, chunk): return np.ones(4, np.float32)
+    segs = [Segment(i * 2.0, i * 2.0 + 1.5, "x") for i in range(100)]
+    ticks = []
+    out = embed_segments(np.zeros(16000 * 210, np.float32), segs, _E(), on_progress=ticks.append)
+    assert len(out) == 100 and len(ticks) >= 4 and ticks == sorted(ticks) and 0 < ticks[-1] <= 1.0

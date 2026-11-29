@@ -34,9 +34,14 @@ class SpeakerEmbedder:
         return np.asarray(self._ex.compute(st), dtype=np.float32)
 
 
-def embed_segments(audio: np.ndarray, segments: list[Segment], embedder: SpeakerEmbedder) -> dict[int, np.ndarray]:
+def embed_segments(audio: np.ndarray, segments: list[Segment], embedder: SpeakerEmbedder,
+                   on_progress=None) -> dict[int, np.ndarray]:
+    """on_progress(fraction) is called every 20 segments: a long class takes minutes here, and a page that hears
+    nothing that long was reset on the host before its report arrived."""
     out: dict[int, np.ndarray] = {}
     for i, s in enumerate(segments):
+        if on_progress and i % 20 == 0:
+            on_progress(i / max(len(segments), 1))
         if s.duration < MIN_EMBED_S:
             continue
         mid, half = (s.start + s.end) / 2, min(s.duration, MAX_EMBED_S) / 2

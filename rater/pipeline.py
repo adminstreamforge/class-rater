@@ -135,7 +135,9 @@ def analyse(video: Path, workdir: Path, models, cfg: Config, progress: Progress)
     tm["asr"] = time.time() - t
     t = time.time()
     progress(0.72, "Telling the teacher's voice from the children's")
-    emb = embed_segments(audio, tr.segments, models.embedder) if tr.segments else {}
+    emb = embed_segments(audio, tr.segments, models.embedder,
+                         lambda x: progress(0.72 + 0.07 * x, "Telling the teacher's voice from the children's")
+                         ) if tr.segments else {}
     assign_roles(tr.segments, emb, cfg.cluster_threshold, cfg.min_gap)
     tm["speakers"] = time.time() - t
     t = time.time()
