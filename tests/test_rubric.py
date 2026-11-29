@@ -69,3 +69,11 @@ def test_leave_one_out_and_assess():
     assert acc >= 0.5
     a = assess(s["excellent-1"]["values"], calibrate(s), [])
     assert a.rating == "Excellent" and a.criteria["warmth"] is not None
+
+
+def test_weights_follow_rater_note_counts():
+    """Weights = share of the 10 rater notes that raise each criterion: opening 6, interaction 7, warmth 5,
+    closing & homework 7, presence 5 (backdrop-only mentions excluded: present in almost every class)."""
+    counts = {"opening": 6, "interaction": 7, "warmth": 5, "closing": 7, "presence": 5}
+    for key, (_, w, _) in CRITERIA.items():
+        assert abs(w - counts[key] / 30) < 1e-9

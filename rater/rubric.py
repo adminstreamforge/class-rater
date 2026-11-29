@@ -10,14 +10,18 @@ import numpy as np
 
 from .types import RATINGS, Rating
 
+# Weights = share of the 10 rater notes (feedbacks.pdf) that raise each criterion: opening 6, interaction 7,
+# warmth 5, closing & homework 7, presence 5 (backdrop-only mentions excluded: it is present in almost every class).
+NOTE_COUNTS = {"opening": 6, "interaction": 7, "warmth": 5, "closing": 7, "presence": 5}
 CRITERIA: dict[str, tuple[str, float, list[str]]] = {
-    "opening": ("Opening & rapport", 0.25, ["open_greeting", "open_child_turns", "open_rapport", "lesson_start_min"]),
-    "interaction": ("Individual attention & interaction", 0.25,
+    "opening": ("Opening & rapport", NOTE_COUNTS["opening"] / 30,
+                ["open_greeting", "open_child_turns", "open_rapport", "lesson_start_min"]),
+    "interaction": ("Individual attention & interaction", NOTE_COUNTS["interaction"] / 30,
                     ["turn_switches_pm", "child_talk_share", "names_addressed", "questions_pm", "answered_q_rate",
                      "child_spread"]),
-    "warmth": ("Warmth & energy", 0.20, ["praise_pm", "pitch_var_st", "loudness_var_db", "teacher_wpm"]),
-    "closing": ("Closing & homework", 0.15, ["homework", "close_recap", "close_goodbye"]),
-    "presence": ("Presence & AV quality", 0.15,
+    "warmth": ("Warmth & energy", NOTE_COUNTS["warmth"] / 30, ["praise_pm", "pitch_var_st", "loudness_var_db", "teacher_wpm"]),
+    "closing": ("Closing & homework", NOTE_COUNTS["closing"] / 30, ["homework", "close_recap", "close_goodbye"]),
+    "presence": ("Presence & AV quality", NOTE_COUNTS["presence"] / 30,
                  ["teacher_face_pct", "camera_off_pct", "face_luma", "face_sharpness", "dead_air_pct", "audio_clip_pct"]),
 }
 DIRECTION = {n: 1 for _, _, sigs in CRITERIA.values() for n in sigs}

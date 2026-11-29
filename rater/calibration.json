@@ -1,0 +1,751 @@
+{
+ "version": 1,
+ "signals": {
+  "open_greeting": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.25569678021609904,
+   "scored": false,
+   "anchors": [
+    5.666666666666667,
+    5.666666666666667,
+    5.666666666666667,
+    13.5
+   ],
+   "typical": {
+    "Poor": 7.5,
+    "Average": 6.0,
+    "Good": 3.5,
+    "Excellent": 13.5
+   }
+  },
+  "open_child_turns": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.7220397935118494,
+   "scored": true,
+   "anchors": [
+    14.0,
+    17.5,
+    24.5,
+    34.0
+   ],
+   "typical": {
+    "Poor": 14.0,
+    "Average": 17.5,
+    "Good": 24.5,
+    "Excellent": 34.0
+   }
+  },
+  "open_rapport": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.6962002656861892,
+   "scored": true,
+   "anchors": [
+    0.0,
+    0.5,
+    1.0,
+    4.0
+   ],
+   "typical": {
+    "Poor": 0.0,
+    "Average": 0.5,
+    "Good": 1.0,
+    "Excellent": 4.0
+   }
+  },
+  "lesson_start_min": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.31962097527012373,
+   "scored": true,
+   "anchors": [
+    2.4435416666666665,
+    2.4435416666666665,
+    5.181,
+    8.0
+   ],
+   "typical": {
+    "Poor": 3.4243333333333332,
+    "Average": 1.4627500000000002,
+    "Good": 5.181,
+    "Excellent": 8.0
+   }
+  },
+  "turn_switches_pm": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.5556725023109937,
+   "scored": true,
+   "anchors": [
+    4.216642155005012,
+    4.686400950671436,
+    4.922718710545769,
+    6.322130756358334
+   ],
+   "typical": {
+    "Poor": 4.216642155005012,
+    "Average": 4.686400950671436,
+    "Good": 4.922718710545769,
+    "Excellent": 6.322130756358334
+   }
+  },
+  "child_talk_share": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.15154704608481648,
+   "scored": false,
+   "anchors": null,
+   "typical": {
+    "Poor": 0.24587954103108456,
+    "Average": 0.21048330204948307,
+    "Good": 0.29466829912172043,
+    "Excellent": 0.2319990865405634
+   },
+   "note": "shown only: the app did not rank classes like Zoom's speaker-labelled transcript"
+  },
+  "names_addressed": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.0774338599379501,
+   "scored": false,
+   "anchors": [
+    1.6666666666666667,
+    1.6666666666666667,
+    1.6666666666666667,
+    4.0
+   ],
+   "typical": {
+    "Poor": 2.5,
+    "Average": 1.5,
+    "Good": 1.0,
+    "Excellent": 4.0
+   }
+  },
+  "questions_pm": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.6567038663675381,
+   "scored": true,
+   "anchors": [
+    0.5772207099585351,
+    1.3162248069532312,
+    1.3162248069532312,
+    2.089019286828357
+   ],
+   "typical": {
+    "Poor": 0.5772207099585351,
+    "Average": 1.3287169640931795,
+    "Good": 1.3037326498132829,
+    "Excellent": 2.089019286828357
+   }
+  },
+  "answered_q_rate": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.2525784101413608,
+   "scored": false,
+   "anchors": null,
+   "typical": {
+    "Poor": 0.5778977980889073,
+    "Average": 0.5418943533697632,
+    "Good": 0.7261904761904762,
+    "Excellent": 0.6194125159642401
+   },
+   "note": "shown only: the app did not rank classes like Zoom's speaker-labelled transcript"
+  },
+  "child_spread": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.3627381250550058,
+   "scored": false,
+   "anchors": null,
+   "typical": {
+    "Poor": 1.0,
+    "Average": 1.0,
+    "Good": 1.0,
+    "Excellent": 1.0
+   },
+   "note": "shown only: the app did not rank classes like Zoom's speaker-labelled transcript"
+  },
+  "praise_pm": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.3409808536908371,
+   "scored": true,
+   "anchors": [
+    0.12874018581097088,
+    0.12874018581097088,
+    0.19739556573790856,
+    0.5896219759805207
+   ],
+   "typical": {
+    "Poor": 0.1932359450552094,
+    "Average": 0.06424442656673233,
+    "Good": 0.19739556573790856,
+    "Excellent": 0.5896219759805207
+   }
+  },
+  "pitch_var_st": {
+   "direction": 1,
+   "n": 10,
+   "rho": -0.6061881843392659,
+   "scored": false,
+   "anchors": [
+    5.302458502652536,
+    5.302458502652536,
+    5.302458502652536,
+    5.302458502652536
+   ],
+   "typical": {
+    "Poor": 6.478663632819387,
+    "Average": 4.4185111256620395,
+    "Good": 6.444513459653518,
+    "Excellent": 3.868145792475202
+   }
+  },
+  "loudness_var_db": {
+   "direction": 1,
+   "n": 10,
+   "rho": -0.3409808536908371,
+   "scored": false,
+   "anchors": [
+    3.1121196597814555,
+    3.1121196597814555,
+    3.1121196597814555,
+    3.1121196597814555
+   ],
+   "typical": {
+    "Poor": 3.2533694058656693,
+    "Average": 3.7188081070780745,
+    "Good": 2.9399036616086955,
+    "Excellent": 2.5363974645733833
+   }
+  },
+  "teacher_wpm": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.41675437673324534,
+   "scored": false,
+   "anchors": null,
+   "typical": {
+    "Poor": 167.66115102531225,
+    "Average": 169.54835077726932,
+    "Good": 191.45899957585846,
+    "Excellent": 182.06528546157034
+   },
+   "note": "shown only: the app did not rank classes like Zoom's speaker-labelled transcript"
+  },
+  "homework": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.5441071875825088,
+   "scored": true,
+   "anchors": [
+    0.0,
+    0.0,
+    1.0,
+    1.0
+   ],
+   "typical": {
+    "Poor": 0.0,
+    "Average": 0.0,
+    "Good": 1.0,
+    "Excellent": 1.0
+   }
+  },
+  "close_recap": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.0,
+   "scored": false,
+   "anchors": [
+    0.0,
+    0.3333333333333333,
+    0.3333333333333333,
+    0.3333333333333333
+   ],
+   "typical": {
+    "Poor": 0.0,
+    "Average": 1.0,
+    "Good": 0.0,
+    "Excellent": 0.0
+   }
+  },
+  "close_goodbye": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.3783295173314005,
+   "scored": true,
+   "anchors": [
+    1.5,
+    6.0,
+    6.0,
+    6.0
+   ],
+   "typical": {
+    "Poor": 1.5,
+    "Average": 7.0,
+    "Good": 5.5,
+    "Excellent": 5.5
+   }
+  },
+  "teacher_face_pct": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.22732056912722473,
+   "scored": false,
+   "anchors": [
+    0.6743845718340399,
+    0.6743845718340399,
+    0.6743845718340399,
+    0.8523170615662765
+   ],
+   "typical": {
+    "Poor": 0.6880758807588077,
+    "Average": 0.7591093117408907,
+    "Good": 0.5759685230024213,
+    "Excellent": 0.8523170615662765
+   }
+  },
+  "camera_off_pct": {
+   "direction": -1,
+   "n": 10,
+   "rho": -0.45464113825444946,
+   "scored": true,
+   "anchors": [
+    -0.17231512298076143,
+    -0.09687864374578732,
+    -0.09687864374578732,
+    -0.09687864374578732
+   ],
+   "typical": {
+    "Poor": 0.17231512298076143,
+    "Average": 0.05910364145658263,
+    "Good": 0.10168195718654434,
+    "Excellent": 0.12985033259423504
+   }
+  },
+  "face_luma": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.03788676152120412,
+   "scored": false,
+   "anchors": [
+    73.5,
+    73.5,
+    95.75,
+    100.0
+   ],
+   "typical": {
+    "Poor": 91.0,
+    "Average": 56.0,
+    "Good": 95.75,
+    "Excellent": 100.0
+   }
+  },
+  "face_sharpness": {
+   "direction": 1,
+   "n": 10,
+   "rho": 0.5177857407897897,
+   "scored": true,
+   "anchors": [
+    252.1383690237999,
+    426.3381300220887,
+    426.3381300220887,
+    426.3381300220887
+   ],
+   "typical": {
+    "Poor": 252.1383690237999,
+    "Average": 433.54665914177895,
+    "Good": 447.6713263243437,
+    "Excellent": 397.79640460014343
+   }
+  },
+  "dead_air_pct": {
+   "direction": -1,
+   "n": 10,
+   "rho": -0.5430435818039258,
+   "scored": true,
+   "anchors": [
+    -0.26981637157497185,
+    -0.24076148003997497,
+    -0.24076148003997497,
+    -0.03885148930683859
+   ],
+   "typical": {
+    "Poor": 0.26981637157497185,
+    "Average": 0.20816949926418854,
+    "Good": 0.2733534608157614,
+    "Excellent": 0.03885148930683859
+   }
+  },
+  "audio_clip_pct": {
+   "direction": -1,
+   "n": 10,
+   "rho": -0.0631446025353402,
+   "scored": false,
+   "anchors": [
+    -9.198631662596848e-06,
+    -9.198631662596848e-06,
+    -4.357500663984932e-06,
+    -4.357500663984932e-06
+   ],
+   "typical": {
+    "Poor": 7.4512377088802696e-06,
+    "Average": 1.0946025616313424e-05,
+    "Good": 2.6832242102969073e-07,
+    "Excellent": 8.446678906940174e-06
+   }
+  }
+ },
+ "cuts": [
+  1.3070487617083268,
+  1.7375718620922884,
+  2.4868183281743184
+ ],
+ "criteria": {
+  "opening": {
+   "label": "Opening & rapport",
+   "weight": 0.2,
+   "signals": [
+    "open_greeting",
+    "open_child_turns",
+    "open_rapport",
+    "lesson_start_min"
+   ]
+  },
+  "interaction": {
+   "label": "Individual attention & interaction",
+   "weight": 0.23333333333333334,
+   "signals": [
+    "turn_switches_pm",
+    "child_talk_share",
+    "names_addressed",
+    "questions_pm",
+    "answered_q_rate",
+    "child_spread"
+   ]
+  },
+  "warmth": {
+   "label": "Warmth & energy",
+   "weight": 0.16666666666666666,
+   "signals": [
+    "praise_pm",
+    "pitch_var_st",
+    "loudness_var_db",
+    "teacher_wpm"
+   ]
+  },
+  "closing": {
+   "label": "Closing & homework",
+   "weight": 0.23333333333333334,
+   "signals": [
+    "homework",
+    "close_recap",
+    "close_goodbye"
+   ]
+  },
+  "presence": {
+   "label": "Presence & AV quality",
+   "weight": 0.16666666666666666,
+   "signals": [
+    "teacher_face_pct",
+    "camera_off_pct",
+    "face_luma",
+    "face_sharpness",
+    "dead_air_pct",
+    "audio_clip_pct"
+   ]
+  }
+ },
+ "group_means": {
+  "Poor": 1.1587374916509705,
+  "Average": 1.4553600317656832,
+  "Good": 2.0197836924188937,
+  "Excellent": 2.9538529639297426
+ },
+ "samples": {
+  "average-1": {
+   "label": "Average",
+   "values": {
+    "open_greeting": 2.0,
+    "open_child_turns": 9.0,
+    "open_rapport": 0.0,
+    "lesson_start_min": 1.7601666666666669,
+    "turn_switches_pm": 3.799998158276356,
+    "child_talk_share": 0.19309505988023978,
+    "names_addressed": 0.0,
+    "questions_pm": 1.0291661678665132,
+    "answered_q_rate": 0.4444444444444444,
+    "child_spread": 1.0,
+    "praise_pm": 0.10555550439656544,
+    "pitch_var_st": 4.519578261816534,
+    "loudness_var_db": 2.422529682517052,
+    "teacher_wpm": 189.02622851974706,
+    "homework": 0.0,
+    "close_recap": 2.0,
+    "close_goodbye": 3.0,
+    "teacher_face_pct": 0.6410256410256411,
+    "camera_off_pct": 0.07058823529411765,
+    "face_luma": 40.0,
+    "face_sharpness": 232.88283908367157,
+    "dead_air_pct": 0.1934612488288219,
+    "audio_clip_pct": 4.3981460165235596e-07
+   }
+  },
+  "average-2": {
+   "label": "Average",
+   "values": {
+    "open_greeting": 10.0,
+    "open_child_turns": 26.0,
+    "open_rapport": 1.0,
+    "lesson_start_min": 1.1653333333333333,
+    "turn_switches_pm": 5.5728037430665145,
+    "child_talk_share": 0.22787154421872632,
+    "names_addressed": 3.0,
+    "questions_pm": 1.6282677603198457,
+    "answered_q_rate": 0.639344262295082,
+    "child_spread": 1.0,
+    "praise_pm": 0.022933348736899235,
+    "pitch_var_st": 4.317443989507544,
+    "loudness_var_db": 5.015086531639097,
+    "teacher_wpm": 150.0704730347916,
+    "homework": 0.0,
+    "close_recap": 0.0,
+    "close_goodbye": 11.0,
+    "teacher_face_pct": 0.8771929824561403,
+    "camera_off_pct": 0.047619047619047616,
+    "face_luma": 72.0,
+    "face_sharpness": 634.2104791998863,
+    "dead_air_pct": 0.22287774969955518,
+    "audio_clip_pct": 2.1452236630974493e-05
+   }
+  },
+  "excellent-1": {
+   "label": "Excellent",
+   "values": {
+    "open_greeting": 8.0,
+    "open_child_turns": 33.0,
+    "open_rapport": 5.0,
+    "lesson_start_min": 8.0,
+    "turn_switches_pm": 6.12632246972212,
+    "child_talk_share": 0.23459322322707707,
+    "names_addressed": 3.0,
+    "questions_pm": 1.8754048376700365,
+    "answered_q_rate": 0.6091954022988506,
+    "child_spread": 1.0,
+    "praise_pm": 0.23219297990200452,
+    "pitch_var_st": 3.876202637369459,
+    "loudness_var_db": 2.7281385660171518,
+    "teacher_wpm": 193.9792712790961,
+    "homework": 2.0,
+    "close_recap": 0.0,
+    "close_goodbye": 5.0,
+    "teacher_face_pct": 0.9734513274336283,
+    "camera_off_pct": 0.03409090909090909,
+    "face_luma": 113.0,
+    "face_sharpness": 530.9854867458344,
+    "dead_air_pct": 0.006224557961219121,
+    "audio_clip_pct": 1.3972510248910689e-05
+   }
+  },
+  "excellent-2": {
+   "label": "Excellent",
+   "values": {
+    "open_greeting": 19.0,
+    "open_child_turns": 35.0,
+    "open_rapport": 3.0,
+    "lesson_start_min": 8.0,
+    "turn_switches_pm": 6.517939042994548,
+    "child_talk_share": 0.22940494985404974,
+    "names_addressed": 5.0,
+    "questions_pm": 2.302633735986678,
+    "answered_q_rate": 0.6296296296296297,
+    "child_spread": 1.0,
+    "praise_pm": 0.9470509720590369,
+    "pitch_var_st": 3.8600889475809446,
+    "loudness_var_db": 2.3446563631296145,
+    "teacher_wpm": 170.15129964404457,
+    "homework": 0.0,
+    "close_recap": 0.0,
+    "close_goodbye": 6.0,
+    "teacher_face_pct": 0.7311827956989247,
+    "camera_off_pct": 0.22560975609756098,
+    "face_luma": 87.0,
+    "face_sharpness": 264.6073224544525,
+    "dead_air_pct": 0.07147842065245806,
+    "audio_clip_pct": 2.92084756496966e-06
+   }
+  },
+  "good-1": {
+   "label": "Good",
+   "values": {
+    "open_greeting": 6.0,
+    "open_child_turns": 29.0,
+    "open_rapport": 2.0,
+    "lesson_start_min": 2.8224999999999993,
+    "turn_switches_pm": 3.080528485835694,
+    "child_talk_share": 0.279653544940615,
+    "names_addressed": 0.0,
+    "questions_pm": 0.35976975017059204,
+    "answered_q_rate": 0.7857142857142857,
+    "child_spread": 1.0,
+    "praise_pm": 0.067456828156986,
+    "pitch_var_st": 7.173265254270763,
+    "loudness_var_db": 3.89094315469265,
+    "teacher_wpm": 204.87436100511215,
+    "homework": 0.0,
+    "close_recap": 0.0,
+    "close_goodbye": 1.0,
+    "teacher_face_pct": 0.32142857142857145,
+    "camera_off_pct": 0.16666666666666666,
+    "face_luma": 117.0,
+    "face_sharpness": 476.3349609375,
+    "dead_air_pct": 0.47961430059460636,
+    "audio_clip_pct": 4.6845019553462497e-07
+   }
+  },
+  "good-2": {
+   "label": "Good",
+   "values": {
+    "open_greeting": 1.0,
+    "open_child_turns": 20.0,
+    "open_rapport": 0.0,
+    "lesson_start_min": 7.5395,
+    "turn_switches_pm": 6.764908935255844,
+    "child_talk_share": 0.3096830533028258,
+    "names_addressed": 2.0,
+    "questions_pm": 2.247695549455974,
+    "answered_q_rate": 0.6666666666666666,
+    "child_spread": 1.0,
+    "praise_pm": 0.3273343033188311,
+    "pitch_var_st": 5.715761665036272,
+    "loudness_var_db": 1.9888641685247412,
+    "teacher_wpm": 178.04363814660474,
+    "homework": 2.0,
+    "close_recap": 0.0,
+    "close_goodbye": 10.0,
+    "teacher_face_pct": 0.8305084745762712,
+    "camera_off_pct": 0.03669724770642202,
+    "face_luma": 74.5,
+    "face_sharpness": 419.00769171118736,
+    "dead_air_pct": 0.06709262103691642,
+    "audio_clip_pct": 6.819464652475648e-08
+   }
+  },
+  "quality-issue-1": {
+   "label": "Poor",
+   "values": {
+    "open_greeting": 7.0,
+    "open_child_turns": 13.0,
+    "open_rapport": 0.0,
+    "lesson_start_min": 3.6221666666666668,
+    "turn_switches_pm": 6.0366499073829045,
+    "child_talk_share": 0.2772417539591631,
+    "names_addressed": 2.0,
+    "questions_pm": 1.4554114845197141,
+    "answered_q_rate": 0.6385542168674698,
+    "child_spread": 1.0,
+    "praise_pm": 0.18192643556496427,
+    "pitch_var_st": 7.803177635031328,
+    "loudness_var_db": 2.907045260071754,
+    "teacher_wpm": 184.06561984281262,
+    "homework": 0.0,
+    "close_recap": 0.0,
+    "close_goodbye": 6.0,
+    "teacher_face_pct": 0.7317073170731707,
+    "camera_off_pct": 0.3657142857142857,
+    "face_luma": 70.0,
+    "face_sharpness": 235.80114743113518,
+    "dead_air_pct": 0.16752668254388292,
+    "audio_clip_pct": 1.4057951839110876e-05
+   }
+  },
+  "quality-issue-2": {
+   "label": "Poor",
+   "values": {
+    "open_greeting": 8.0,
+    "open_child_turns": 15.0,
+    "open_rapport": 0.0,
+    "lesson_start_min": 8.0,
+    "turn_switches_pm": 3.647727272727273,
+    "child_talk_share": 0.20796637510395008,
+    "names_addressed": 5.0,
+    "questions_pm": 0.6477272727272727,
+    "answered_q_rate": 0.6538461538461539,
+    "child_spread": 1.0,
+    "praise_pm": 0.20454545454545456,
+    "pitch_var_st": 5.154149630607447,
+    "loudness_var_db": 3.8070727884769435,
+    "teacher_wpm": 164.4771380320175,
+    "homework": 0.0,
+    "close_recap": 0.0,
+    "close_goodbye": 1.0,
+    "teacher_face_pct": 0.02702702702702703,
+    "camera_off_pct": 0.2422680412371134,
+    "face_luma": 90.5,
+    "face_sharpness": 257.4714050292969,
+    "dead_air_pct": 0.37210606060606083,
+    "audio_clip_pct": 1.5036462022747966e-05
+   }
+  },
+  "weak-1": {
+   "label": "Poor",
+   "values": {
+    "open_greeting": 0.0,
+    "open_child_turns": 13.0,
+    "open_rapport": 0.0,
+    "lesson_start_min": 3.2265,
+    "turn_switches_pm": 2.3984469633650423,
+    "child_talk_share": 0.21451732810300603,
+    "names_addressed": 1.0,
+    "questions_pm": 0.5067141471897976,
+    "answered_q_rate": 0.5172413793103449,
+    "child_spread": 0.8,
+    "praise_pm": 0.016890471572993254,
+    "pitch_var_st": 4.695113964891689,
+    "loudness_var_db": 3.599693551659584,
+    "teacher_wpm": 170.845164018607,
+    "homework": 0.0,
+    "close_recap": 0.0,
+    "close_goodbye": 2.0,
+    "teacher_face_pct": 0.9230769230769231,
+    "camera_off_pct": 0.10236220472440945,
+    "face_luma": 91.5,
+    "face_sharpness": 246.80533301830292,
+    "dead_air_pct": 0.6038625095204637,
+    "audio_clip_pct": 8.445235786496627e-07
+   }
+  },
+  "weak-2": {
+   "label": "Poor",
+   "values": {
+    "open_greeting": 8.0,
+    "open_child_turns": 24.0,
+    "open_rapport": 1.0,
+    "lesson_start_min": 1.9213333333333333,
+    "turn_switches_pm": 4.785557037282751,
+    "child_talk_share": 0.31069968580019475,
+    "names_addressed": 3.0,
+    "questions_pm": 0.23819514665208263,
+    "answered_q_rate": 0.4,
+    "child_spread": 1.0,
+    "praise_pm": 0.38977387633977156,
+    "pitch_var_st": 8.88698652679184,
+    "loudness_var_db": 2.5419543683528905,
+    "teacher_wpm": 158.27394547753673,
+    "homework": 0.0,
+    "close_recap": 0.0,
+    "close_goodbye": 1.0,
+    "teacher_face_pct": 0.6444444444444445,
+    "camera_off_pct": 0.07368421052631578,
+    "face_luma": 131.5,
+    "face_sharpness": 407.24517142772675,
+    "dead_air_pct": 0.15968097369123332,
+    "audio_clip_pct": 0.0
+   }
+  }
+ }
+}
