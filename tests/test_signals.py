@@ -84,3 +84,11 @@ def test_goodbye_and_greeting_count_whoever_says_them():
     tr = Transcript("en", 0.99, False, "full", [(0, 1800)], segs)
     sig = compute_signals(tr, frames(), np.zeros(16000 * 1800, np.float32))
     assert sig["close_goodbye"].value == 2 and sig["open_greeting"].value == 1
+
+
+def test_evidence_does_not_repeat_its_own_timestamp():
+    fr = [FrameInfo(t, "camera_off" if t in (30, 600, 606, 612) else "share", False, False) for t in range(0, 1800, 6)]
+    sig = compute_signals(class_transcript(), fr, np.zeros(16000 * 1800, np.float32))
+    texts = [e.text for e in sig["camera_off_pct"].evidence] + [e.text for e in sig["dead_air_pct"].evidence]
+    assert "camera-off until 10:12" in texts and "camera-off" in texts
+    assert all("from" not in t for t in texts) and any(t.endswith("s of silence") for t in texts)

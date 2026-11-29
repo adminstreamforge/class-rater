@@ -33,7 +33,7 @@ DESCRIBE = {
     "dead_air_pct": "{p} of the class was silences longer than 20 s",
     "audio_clip_pct": "{p} of the audio was clipped",
 }
-ZERO = {"homework": "No homework set anywhere in the class",
+ZERO = {"homework": "No homework set at the end of the class",
         "open_greeting": "No greeting heard in the first 6 minutes",
         "open_rapport": "No rapport-building or introductions before the lesson",
         "close_goodbye": "No proper goodbye in the last 5 minutes",
@@ -90,9 +90,18 @@ def bullets(key: str, signals: dict[str, Signal], a: Assessment, cal: dict) -> l
 
 
 def tips(a: Assessment, signals: dict[str, Signal], n: int = 3) -> list[str]:
+    """The weakest scored signals turned into advice, at most one per criterion so tips don't repeat each other."""
+    crit_of = {s: k for k, (_, _, sigs) in CRITERIA.items() for s in sigs}
     ranked = sorted((s for s in a.signal_scores if a.signal_scores[s] is not None and s in TIPS),
                     key=lambda s: a.signal_scores[s])
-    return [TIPS[s] for s in ranked[:n] if a.signal_scores[s] < 2.5] or ["Keep doing what works: no clear weak spot stood out."]
+    out, used = [], set()
+    for s in ranked:
+        if a.signal_scores[s] >= 2.5 or len(out) == n:
+            break
+        if crit_of.get(s) not in used:
+            out.append(TIPS[s])
+            used.add(crit_of.get(s))
+    return out or ["Keep doing what works: no clear weak spot stood out."]
 
 
 def headline(a: Assessment) -> str:
@@ -127,8 +136,11 @@ def timeline_svg(segments: list[Segment], frames: list[FrameInfo], duration_s: f
             parts.append(f'<rect x="{f.t / 60 * bw:.1f}" y="86" width="{max(bw * 0.1, 1):.1f}" height="8" fill="#ef4444"/>')
     for label, ts in markers.items():
         x = ts / 60 * bw
+        right = x > W - 60                  # keep labels near the right edge inside the chart
+        anchor = ' text-anchor="end"' if right else ""
         parts.append(f'<line x1="{x:.1f}" y1="0" x2="{x:.1f}" y2="96" stroke="#10b981" stroke-dasharray="3 2"/>'
-                     f'<text x="{x + 2:.1f}" y="10" font-size="10" fill="#10b981">{html.escape(label)}</text>')
+                     f'<text x="{x - 2 if right else x + 2:.1f}" y="10" font-size="10" fill="#10b981"{anchor}>'
+                     f'{html.escape(label)}</text>')
     for k in range(0, mins, 10):
         parts.append(f'<text x="{k * bw:.1f}" y="112" font-size="10" fill="#6b7280">{k} min</text>')
     parts.append("</svg>")

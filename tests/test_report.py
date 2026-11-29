@@ -56,3 +56,21 @@ def test_timeline_svg_and_html_and_json():
     assert "Good" in html and "Transcribed 2 of 2 minutes." in html and "<script" not in html
     j = to_json(assessment(), signals(), ["n"])
     assert j["rating"] == "Good" and j["signals"]["homework"]["value"] == 0.0
+
+
+def test_tips_come_from_different_criteria():
+    """Two tips about rapport (lesson start + open_rapport) read as repetition; one tip per criterion."""
+    a = assessment(signal_scores={n: 3.0 for n in SIGNAL_NAMES} | {"lesson_start_min": 0.2, "open_rapport": 0.3,
+                                                                    "praise_pm": 0.5, "homework": 0.9})
+    t = tips(a, signals())
+    assert len(t) == 3 and sum("rapport" in x.lower() for x in t) == 1 and "homework" in t[2].lower()
+
+
+def test_marker_near_right_edge_is_right_aligned():
+    svg = timeline_svg([Segment(0, 30, "a", "teacher")], [], 600, {"goodbye": 590})
+    assert 'text-anchor="end"' in svg and ">goodbye<" in svg
+
+
+def test_homework_zero_wording_matches_what_is_measured():
+    b = bullets("closing", signals(), assessment(), cal())
+    assert any("No homework set at the end of the class" in x for x in b)

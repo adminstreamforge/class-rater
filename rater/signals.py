@@ -118,7 +118,7 @@ def _dead_air(tr: Transcript, segs: list[Segment]) -> Signal:
     dead = sum(g for _, g in gaps)
     gaps.sort(key=lambda g: -g[1])
     return Signal("dead_air_pct", dead / max(tr.covered_s, 1e-9),
-                  [Evidence(t, f"{g:.0f} s of silence from {fmt_ts(t)}") for t, g in gaps[:2]])
+                  [Evidence(t, f"{g:.0f} s of silence") for t, g in gaps[:2]])
 
 
 def _presence(v: dict[str, Signal], frames: list[FrameInfo], segs: list[Segment]) -> None:
@@ -142,7 +142,7 @@ def _presence(v: dict[str, Signal], frames: list[FrameInfo], segs: list[Segment]
     runs.sort(key=lambda r: r[0] - r[1])
     off = sum(f.kind == "camera_off" for f in frames)
     v["camera_off_pct"] = Signal("camera_off_pct", off / len(frames),
-                                 [Evidence(a, f"camera-off tile {fmt_ts(a)}–{fmt_ts(b)}") for a, b in runs[:2]])
+                                 [Evidence(a, f"camera-off until {fmt_ts(b)}" if b > a else "camera-off") for a, b in runs[:2]])
     lum = [f.face_luma for f in frames if f.face_luma is not None]
     shp = [f.face_sharpness for f in frames if f.face_sharpness is not None]
     v["face_luma"] = Signal("face_luma", float(np.median(lum)) if len(lum) >= 3 else None)
