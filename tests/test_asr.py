@@ -48,3 +48,38 @@ def test_transcriber_does_not_use_hotwords():
     t.transcribe(np.zeros(16000 * 30, np.float32), budget_s=3600)
     decode_calls = [c for c in t.model.calls if c.get("word_timestamps")]
     assert decode_calls and all("hotwords" not in c and "initial_prompt" not in c for c in decode_calls)
+
+
+class _SeqInfo:
+    def __init__(self, lang, p): self.language, self.language_probability = lang, p
+
+
+class _VotingWhisper:
+    """Language detection answers in turn; decode calls (word_timestamps=True) return nothing."""
+    def __init__(self, answers): self.answers, self.calls = list(answers), []
+    def transcribe(self, audio, **kw):
+        self.calls.append(kw)
+        if kw.get("language") is None:
+            return iter([]), _SeqInfo(*self.answers.pop(0))
+        return iter([]), _SeqInfo(kw["language"], 1.0)
+
+
+def test_language_is_a_vote_across_the_class_not_the_opening():
+    """An English class with Malayalam small talk early on was detected as 'ml' (p=0.84) from its first minutes;
+    windows spread across the class voted English 4/5."""
+    import numpy as np
+    from rater.asr import Transcriber
+    t = Transcriber.__new__(Transcriber)
+    t.model = _VotingWhisper([("ml", 0.98), ("en", 0.99), ("en", 0.99), ("en", 0.83), ("en", 0.58)])
+    tr = t.transcribe(np.zeros(16000 * 1800, np.float32), budget_s=3600)
+    assert tr.language == "en" and not tr.translated
+    assert all(c.get("task") == "transcribe" for c in t.model.calls if c.get("word_timestamps"))
+
+
+def test_mostly_malayalam_class_is_translated():
+    import numpy as np
+    from rater.asr import Transcriber
+    t = Transcriber.__new__(Transcriber)
+    t.model = _VotingWhisper([("en", 0.58), ("ml", 0.99), ("ml", 0.96), ("ml", 0.97), ("ml", 0.86)])
+    tr = t.transcribe(np.zeros(16000 * 1800, np.float32), budget_s=3600)
+    assert tr.language == "ml" and tr.translated

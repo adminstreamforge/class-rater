@@ -52,10 +52,17 @@ class Transcriber:
         self.model = WhisperModel(model_size, device="cpu", compute_type="int8", cpu_threads=cpu_threads)
 
     def detect_language(self, audio: np.ndarray) -> tuple[str, float]:
-        # info is computed eagerly; the segment generator is never consumed, so no decoding cost.
-        _, info = self.model.transcribe(audio[: SR * 600], vad_filter=True, language=None,
-                                        language_detection_segments=3)
-        return info.language, float(info.language_probability)
+        """Probability-weighted vote over five 2-minute windows spread across the class. The opening alone misleads:
+        an English class with Malayalam small talk at the start was detected as Malayalam (p=0.84)."""
+        win = SR * 120
+        starts = [int(f * (len(audio) - win)) for f in (0.1, 0.3, 0.5, 0.7, 0.9)] if len(audio) > win else [0]
+        votes: dict[str, float] = {}
+        for st in starts:
+            # info is computed eagerly; the segment generator is never consumed, so no decoding cost.
+            _, info = self.model.transcribe(audio[st: st + win], vad_filter=True, language=None)
+            votes[info.language] = votes.get(info.language, 0.0) + float(info.language_probability)
+        lang = max(votes, key=votes.get)
+        return lang, votes[lang] / (sum(votes.values()) or 1.0)
 
     def transcribe(self, audio: np.ndarray, budget_s: float,
                    on_progress: Callable[[float], None] | None = None) -> Transcript:
