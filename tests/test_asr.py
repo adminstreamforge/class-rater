@@ -25,3 +25,25 @@ def test_split_on_pauses_separates_reply():
     segs = split_on_pauses(words)
     assert [s.text for s in segs] == ["Arjun, where can it go?", "F3 ma'am."]
     assert segs[1].start == 2.1 and segs[1].end == 2.7
+
+
+class _Info:
+    language, language_probability = "en", 0.99
+
+
+class _FakeWhisper:
+    def __init__(self): self.calls = []
+    def transcribe(self, audio, **kw):
+        self.calls.append(kw)
+        return iter([]), _Info()
+
+
+def test_transcriber_gives_whisper_the_chess_vocabulary():
+    """Without a hint, Whisper base hears 'knight' as 'night' (0/8 on the mock class); with it, 8/8."""
+    import numpy as np
+    from rater.asr import Transcriber
+    t = Transcriber.__new__(Transcriber)
+    t.model = _FakeWhisper()
+    t.transcribe(np.zeros(16000 * 30, np.float32), budget_s=3600)
+    decode_calls = [c for c in t.model.calls if c.get("word_timestamps")]
+    assert decode_calls and all("knight" in c.get("hotwords", "") for c in decode_calls)
