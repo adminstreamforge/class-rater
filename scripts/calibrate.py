@@ -67,10 +67,19 @@ def main():
     acc = sum(r["pred"] == r["label"] for r in rows) / len(rows)
     near = sum(abs(RATINGS.index(r["pred"]) - RATINGS.index(r["label"])) <= 1 for r in rows) / len(rows)
     rank_rho = float(spearmanr([RATINGS.index(r["label"]) for r in rows], [r["score"] for r in rows]).statistic)
+    labels = [r["label"] for r in rows]
+    base = {c: (sum(lab == c for lab in labels), sum(abs(RATINGS.index(c) - RATINGS.index(lab)) <= 1 for lab in labels))
+            for c in RATINGS}
+    far = [r for r in rows if abs(RATINGS.index(r["pred"]) - RATINGS.index(r["label"])) >= 2]
     md = ["# Validation results", "",
           f"Leave-one-out on {len(rows)} labelled samples (each one scored by a rubric calibrated on the other "
           f"{len(rows) - 1}): **{acc:.0%} exact**, **{near:.0%} within one band**; the held-out scores rank the classes "
           f"in the rater's order with Spearman ρ = **{rank_rho:+.2f}**.", "",
+          "**Compare with trivial answers:** " + "; ".join(f"always '{c}' gets {e}/{len(rows)} exact, {n}/{len(rows)} within one band"
+                                                         for c, (e, n) in base.items()) + ". "
+          "So exact and within-one-band accuracy alone do not beat guessing; the evidence that the rating carries "
+          f"signal is the rank correlation. Two-band misses: {', '.join(f'{r[chr(105)+chr(100)]} ({r[chr(108)+chr(97)+chr(98)+chr(101)+chr(108)]} rated {r[chr(112)+chr(114)+chr(101)+chr(100)]})' for r in far) or 'none'}.", "",
+          f"Mean in-sample score per band: " + ", ".join(f"{k} {v:.2f}" for k, v in cal.get("group_means", {}).items()) + ".", "",
           "| Sample | Rater label | Held-out score | Predicted |", "|---|---|---|---|"]
     md += [f"| {r['id']} | {r['label']} | {r['score']:.2f} | {r['pred']} |" for r in rows]
     md += ["", f"Band cut points (calibrated on all {len(rows)}): {', '.join(f'{c:.2f}' for c in cal['cuts'])}", "",

@@ -42,6 +42,18 @@ def _check_public(host: str) -> None:
 
 
 def _download_http(url: str, dest: Path) -> Path:
+    try:
+        return _download_http_checked(url, dest)
+    except requests.HTTPError as e:
+        code = getattr(e.response, "status_code", "an error")
+        raise IngestError(f"Couldn't download the video: the server answered {code}. "
+                          "Check that the link opens in a browser without signing in.") from e
+    except (requests.RequestException, UnicodeError) as e:
+        raise IngestError("Couldn't download the video from that link. "
+                          "Check that it opens in a browser without signing in.") from e
+
+
+def _download_http_checked(url: str, dest: Path) -> Path:
     for _ in range(5):                       # follow redirects by hand so every hop is checked
         u = urlparse(url)
         if u.scheme not in ("http", "https") or not u.hostname:
@@ -78,9 +90,11 @@ def _download_gdrive(url: str, dest: Path) -> Path:
 
 
 def fetch(upload_path: str | None, link: str | None, workdir: Path) -> Path:
-    if upload_path:
+    if upload_path and Path(upload_path).exists():
         return Path(upload_path)
     if not link or not link.strip():
+        if upload_path:     # e.g. the previous job already deleted it
+            raise IngestError("The uploaded file is no longer available: please upload the recording again.")
         raise IngestError("Upload a class recording or paste a link to one.")
     dest = workdir / "recording.mp4"
     kind = classify_link(link)

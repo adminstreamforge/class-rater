@@ -51,18 +51,20 @@ def main():
         if a.only and sid not in a.only.split(","):
             continue
         cache = a.out / f"{sid}.stages.pkl"
-        work = Path(tempfile.mkdtemp())
         t0 = time.time()
         probe = media.probe(mp4)
-        audio = media.load_wav(media.extract_audio(mp4, work / "a.wav"))
-        if cache.exists():
-            st = pickle.loads(cache.read_bytes())
-        else:
-            tr = models.transcriber.transcribe(audio, cfg.asr_budget_s)
-            emb = embed_segments(audio, tr.segments, models.embedder)
-            frames = run_vision(media.extract_frames(mp4, work / "f", cfg.frame_every_s, 960, cfg.max_frames), models.faces)
-            st = {"transcript": tr, "embeddings": emb, "frames": frames}
-            cache.write_bytes(pickle.dumps(st))
+        with tempfile.TemporaryDirectory(prefix="classrater_sample_") as tmp:   # confidential audio + frames
+            work = Path(tmp)
+            audio = media.load_wav(media.extract_audio(mp4, work / "a.wav"))
+            if cache.exists():
+                st = pickle.loads(cache.read_bytes())
+            else:
+                tr = models.transcriber.transcribe(audio, cfg.asr_budget_s)
+                emb = embed_segments(audio, tr.segments, models.embedder)
+                frames = run_vision(media.extract_frames(mp4, work / "f", cfg.frame_every_s, 960, cfg.max_frames),
+                                    models.faces)
+                st = {"transcript": tr, "embeddings": emb, "frames": frames}
+                cache.write_bytes(pickle.dumps(st))
         tr, emb, frames = st["transcript"], st["embeddings"], st["frames"]
         assign_roles(tr.segments, emb, cfg.cluster_threshold, cfg.min_gap)
         sig = compute_signals(tr, frames, audio, models.semantic)

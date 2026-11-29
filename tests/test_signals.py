@@ -92,3 +92,10 @@ def test_evidence_does_not_repeat_its_own_timestamp():
     texts = [e.text for e in sig["camera_off_pct"].evidence] + [e.text for e in sig["dead_air_pct"].evidence]
     assert "camera-off until 10:12" in texts and "camera-off" in texts
     assert all("from" not in t for t in texts) and any(t.endswith("s of silence") for t in texts)
+
+
+def test_audio_without_speech_counts_as_dead_air_and_no_audio_is_unmeasured():
+    empty = Transcript("en", 0.0, False, "full", [(0, 600)], [])
+    assert compute_signals(empty, [], np.zeros(16000 * 600, np.float32))["dead_air_pct"].value == 1.0
+    no_audio = compute_signals(empty, [], np.zeros(0, np.float32))
+    assert no_audio["dead_air_pct"].value is None and no_audio["audio_clip_pct"].value is None

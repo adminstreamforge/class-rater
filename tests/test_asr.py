@@ -83,3 +83,12 @@ def test_mostly_malayalam_class_is_translated():
     t.model = _VotingWhisper([("en", 0.58), ("ml", 0.99), ("ml", 0.96), ("ml", 0.97), ("ml", 0.86)])
     tr = t.transcribe(np.zeros(16000 * 1800, np.float32), budget_s=3600)
     assert tr.language == "ml" and tr.translated
+
+
+def test_mixed_language_is_detected_without_translating():
+    import numpy as np
+    from rater.asr import Transcriber
+    t = Transcriber.__new__(Transcriber)
+    t.model = _VotingWhisper([("ml", 0.6), ("ml", 0.6), ("ml", 0.6), ("en", 0.99), ("en", 0.99)])
+    tr = t.transcribe(np.zeros(16000 * 1800, np.float32), budget_s=3600)
+    assert tr.language == "en" and not tr.translated and tr.mixed_language

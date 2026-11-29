@@ -49,3 +49,12 @@ def test_default_config_matches_benchmark_and_rulings():
     assert c.whisper_model == "base" and c.asr_budget_s == 5300
     assert c.semantic_threshold == {"rapport": 0.78}
     assert c.cluster_threshold == 0.5 and c.min_gap == 0.15 and not hasattr(c, "teacher_sim")
+
+
+def test_flags_mixed_language_and_possible_one_to_one():
+    p = ProbeInfo(3600, 1920, 1080, 25, True)
+    t = Transcript("en", 0.52, False, "full", [(0, 3600)], [Segment(0, 10, "x", "teacher"), Segment(11, 40, "y", "child")])
+    t.mixed_language = True
+    flags = reliability_flags(p, t, [FrameInfo(0, "share", False, False)] * 30, n_embedded=50)
+    assert any("not be English" in f for f in flags)
+    assert any("one-to-one" in f for f in flags)                 # the 'teacher' speaks less than the 'child'

@@ -1,6 +1,7 @@
 """Class Rater: rate an 8x8 chess-class recording from its audio and video (all models run locally)."""
 from __future__ import annotations
 
+import html as html_lib
 import json
 import shutil
 import tempfile
@@ -13,6 +14,7 @@ from rater.media import MediaError
 from rater.pipeline import Config, Models, run_job
 from rater.rubric import load_calibration
 
+OUT_DIR = Path(tempfile.mkdtemp(prefix="classrater_out_"))    # holds only the latest result JSON
 CFG = Config()
 MODELS = Models(CFG)
 CAL = load_calibration()
@@ -40,21 +42,29 @@ indicate quality."""
 
 
 def _error(msg: str) -> str:
-    return f"<p style='color:#dc2626'><b>Couldn't assess this recording.</b> {msg}</p>"
+    return f"<p style='color:#dc2626'><b>Couldn't assess this recording.</b> {html_lib.escape(msg)}</p>"
 
 
 def assess_recording(upload, link, progress=gr.Progress()):
+    """Returns (report HTML, result JSON path, None). The third output clears the upload box: the file is deleted
+    after each job, so a second click must not reuse it."""
     workdir = Path(tempfile.mkdtemp(prefix="classrater_in_"))
     path = upload if isinstance(upload, str) or upload is None else getattr(upload, "name", None)
+    for old in OUT_DIR.glob("*"):          # result files hold transcript quotes: keep only the latest
+        old.unlink(missing_ok=True)
     try:
         progress(0.0, desc="Getting the recording")
         video = fetch(path, link, workdir)
         html, result = run_job(video, MODELS, CFG, CAL, lambda f, m: progress(f, desc=m))
-        out = Path(tempfile.mkdtemp(prefix="classrater_out_")) / "class_assessment.json"
+        out = OUT_DIR / "class_assessment.json"
         out.write_text(json.dumps(result, indent=1), encoding="utf-8")
-        return html, str(out)
+        return html, str(out), None
     except (IngestError, MediaError) as e:
-        return _error(str(e)), None
+        return _error(str(e)), None, None
+    except Exception as e:                  # never show Gradio's blank error box; log the type only (no content)
+        print(f"job failed: {type(e).__name__}", flush=True)
+        return _error("Something went wrong while analysing this recording. Please try again, or try another "
+                      "file."), None, None
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
         if path:
@@ -71,7 +81,8 @@ with gr.Blocks(title="Class Rater", delete_cache=(1800, 1800)) as demo:
     download = gr.File(label="Full result (JSON)")
     with gr.Accordion("How it works and its limits", open=False):
         gr.Markdown(HOW)
-    go.click(assess_recording, inputs=[upload, link], outputs=[report, download], concurrency_limit=1)
+    # concurrency_limit=1: one job at a time (also keeps the shared models, e.g. YuNet's input size, race-free)
+    go.click(assess_recording, inputs=[upload, link], outputs=[report, download, upload], concurrency_limit=1)
 
 demo.queue(max_size=8)
 

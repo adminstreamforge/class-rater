@@ -45,6 +45,7 @@ class Transcript:
     mode: Literal["full", "windows"]
     covered: list[tuple[float, float]]
     segments: list[Segment]
+    mixed_language: bool = False       # some windows heard another language, or the vote was close
 
     @property
     def covered_s(self) -> float:

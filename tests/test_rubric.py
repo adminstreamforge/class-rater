@@ -77,3 +77,18 @@ def test_weights_follow_rater_note_counts():
     counts = {"opening": 6, "interaction": 7, "warmth": 5, "closing": 7, "presence": 5}
     for key, (_, w, _) in CRITERIA.items():
         assert abs(w - counts[key] / 30) < 1e-9
+
+
+def test_tied_anchors_do_not_create_cliffs():
+    """Isotonic ties made 6 goodbye phrases score 1.5 and 7 score 4.0; tied anchors must share one point."""
+    a = [1.0, 2.0, 2.0, 3.0]
+    assert abs(signal_score(2.0, a) - 2.0) < 1e-6
+    assert abs(signal_score(2.001, a) - signal_score(1.999, a)) < 0.01
+
+
+def test_nothing_measurable_is_not_rated_and_little_evidence_is_low_confidence():
+    cal = calibrate(make_samples())
+    none = assess({n: None for n in SIGNAL_NAMES}, cal, [])
+    assert none.rating == "Not rated" and none.confidence == "low"
+    one = {n: None for n in SIGNAL_NAMES}; one["camera_off_pct"] = 0.0      # only presence (17% of weight) measurable
+    assert assess(one, cal, []).confidence == "low"

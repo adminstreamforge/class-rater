@@ -1,21 +1,25 @@
 # Validation results
 
-Leave-one-out on 10 labelled samples (each one scored by a rubric calibrated on the other 9): **30% exact**, **80% within one band**; the held-out scores rank the classes in the rater's order with Spearman ρ = **+0.61**.
+Leave-one-out on 10 labelled samples (each one scored by a rubric calibrated on the other 9): **30% exact**, **80% within one band**; the held-out scores rank the classes in the rater's order with Spearman ρ = **+0.58**.
+
+**Compare with trivial answers:** always 'Poor' gets 4/10 exact, 6/10 within one band; always 'Average' gets 2/10 exact, 8/10 within one band; always 'Good' gets 2/10 exact, 6/10 within one band; always 'Excellent' gets 2/10 exact, 4/10 within one band. So exact and within-one-band accuracy alone do not beat guessing; the evidence that the rating carries signal is the rank correlation. Two-band misses: good-1 (Good rated Poor), weak-2 (Poor rated Good).
+
+Mean in-sample score per band: Poor 1.24, Average 1.54, Good 2.07, Excellent 3.08.
 
 | Sample | Rater label | Held-out score | Predicted |
 |---|---|---|---|
-| average-1 | Average | 0.77 | Poor |
-| average-2 | Average | 2.14 | Good |
-| excellent-1 | Excellent | 3.30 | Excellent |
-| excellent-2 | Excellent | 2.77 | Excellent |
+| average-1 | Average | 0.96 | Poor |
+| average-2 | Average | 2.17 | Good |
+| excellent-1 | Excellent | 3.37 | Excellent |
+| excellent-2 | Excellent | 2.72 | Excellent |
 | good-1 | Good | 0.82 | Poor |
-| good-2 | Good | 2.98 | Excellent |
-| quality-issue-1 | Poor | 1.65 | Average |
-| quality-issue-2 | Poor | 1.32 | Average |
-| weak-1 | Poor | 0.68 | Poor |
-| weak-2 | Poor | 1.90 | Good |
+| good-2 | Good | 2.97 | Excellent |
+| quality-issue-1 | Poor | 1.72 | Average |
+| quality-issue-2 | Poor | 1.41 | Average |
+| weak-1 | Poor | 0.80 | Poor |
+| weak-2 | Poor | 1.99 | Good |
 
-Band cut points (calibrated on all 10): 1.31, 1.74, 2.49
+Band cut points (calibrated on all 10): 1.39, 1.81, 2.57
 
 ## Which signals carried information
 
@@ -74,5 +78,5 @@ Each transcript-based signal was also computed from Zoom's own transcript, where
 
 ## Unlabelled demos (sanity check)
 
-- demo-1: Poor (1.22, low confidence) — flags: Speech detected as 'ml' and translated to English: wording-based signals are less reliable.
-- demo-2: Excellent (2.64, medium confidence)
+- demo-1: Average (1.46, low confidence) — flags: Speech detected as 'ml' and translated to English: wording-based signals are less reliable.
+- demo-2: Excellent (2.74, medium confidence)

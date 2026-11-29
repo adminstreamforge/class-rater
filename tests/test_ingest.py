@@ -66,3 +66,30 @@ def test_upload_wins_and_nothing_given(tmp_path):
     assert fetch(str(f), "https://example.com/x.mp4", tmp_path) == f
     with pytest.raises(IngestError, match="Upload"):
         fetch(None, "  ", tmp_path)
+
+
+def test_network_failures_become_friendly_errors(monkeypatch, tmp_path):
+    monkeypatch.setattr(ingest.socket, "getaddrinfo", lambda *a, **k: [(2, 1, 6, "", ("93.184.216.34", 443))])
+    def refuse(*a, **k): raise ingest.requests.ConnectionError("refused")
+    monkeypatch.setattr(ingest.requests, "get", refuse)
+    with pytest.raises(IngestError, match="Couldn't download"):
+        fetch(None, "https://example.com/x.mp4", tmp_path)
+
+
+def test_http_error_status_is_reported(monkeypatch, tmp_path):
+    monkeypatch.setattr(ingest.socket, "getaddrinfo", lambda *a, **k: [(2, 1, 6, "", ("93.184.216.34", 443))])
+
+    class R404(_Resp):
+        status_code = 404
+        def raise_for_status(self): raise ingest.requests.HTTPError("404 Client Error", response=self)
+    monkeypatch.setattr(ingest.requests, "get", lambda *a, **k: R404({"content-type": "text/plain"}))
+    with pytest.raises(IngestError, match="404"):
+        fetch(None, "https://example.com/missing.mp4", tmp_path)
+
+
+def test_missing_upload_falls_back_to_link_or_asks_again(monkeypatch, tmp_path):
+    gone = str(tmp_path / "deleted.mp4")
+    monkeypatch.setattr(ingest, "_download_http", lambda url, dest: dest)
+    assert fetch(gone, "https://example.com/x.mp4", tmp_path).name == "recording.mp4"
+    with pytest.raises(IngestError, match="upload the recording again"):
+        fetch(gone, "", tmp_path)

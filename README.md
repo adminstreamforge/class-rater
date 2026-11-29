@@ -34,9 +34,10 @@ ingest ──► media ──► speech-to-text ──► who is speaking ──
 ```
 
 1. **Media**: ffmpeg extracts 16 kHz mono audio and one keyframe about every 6 seconds.
-2. **Speech-to-text**: faster-whisper (`base`, int8, CPU) with voice-activity detection and a chess-vocabulary hint
-   (without it Whisper hears "knight" as "night"). Non-English speech is translated to English and flagged.
-   Classes longer than about 88 minutes are transcribed in windows (opening, closing and samples in between).
+2. **Speech-to-text**: faster-whisper (`base`, int8, CPU) with voice-activity detection. The language is decided by
+   a vote across five windows of the class; non-English speech is translated to English, and mixed or uncertain
+   language is flagged. Classes longer than about 88 minutes are transcribed in windows (opening, closing and
+   samples in between).
 3. **Who is speaking**: a speaker-embedding model (WeSpeaker ResNet34, ONNX) fingerprints each stretch of speech;
    the voice with the most speech is the teacher, other voices are children, and long stretches of another single
    voice are treated as a played video. The app never reads anyone's name.
@@ -53,8 +54,8 @@ ingest ──► media ──► speech-to-text ──► who is speaking ──
    | Closing & homework | 23% | homework set, recap, a proper goodbye |
    | Presence & AV quality | 17% | teacher's face visible while teaching, camera-off time, lighting, sharpness, dead air, clipping |
 
-   Rapport and homework are spotted both by phrase lists and by meaning, using a small local sentence-embedding
-   model (bge-small, ONNX).
+   Rapport is spotted both by phrase lists and by meaning, using a small local sentence-embedding model
+   (bge-small, ONNX). Homework is phrase-only (see below why) and counts only when set in the last 15 minutes.
 6. **Rubric**: each signal is scored 0–4 against the median values of the labelled Poor / Average / Good /
    Excellent sample classes; criterion scores are averaged and weighted; cut points between the classes' mean
    scores give the band. A signal is **shown but not scored** when either check fails:
@@ -62,8 +63,10 @@ ingest ──► media ──► speech-to-text ──► who is speaking ──
      speaker-labelled transcript (Spearman ≥ 0.6);
    - *label check*: the signal must rank the classes in the rater's order (Spearman ≥ 0.3).
 
-   Confidence drops near a band edge and with reliability flags (translation, partial transcription, few frames,
-   no voice split).
+   Confidence drops near a band edge, when less than half of the criteria could be measured, and with reliability
+   flags (translation or mixed language, partial transcription, few frames, no voice split, a possible one-to-one
+   class where the child may out-talk the teacher). A recording where nothing can be measured is shown as
+   "Not rated" rather than "Poor".
 
 **Why a rubric and not an LLM or a trained classifier?** The organiser cleared no external AI service, so a hosted
 LLM was out; a small local LLM on a free CPU is slow and can invent observations; and ten labelled classes are too
@@ -75,10 +78,13 @@ and every claim in the report can be traced to a moment in the class.
 All numbers come from running the app's own pipeline on the 10 labelled recordings locally
 (details: [docs/validation.md](docs/validation.md), [docs/speaker-validation.md](docs/speaker-validation.md)).
 
-**Leave-one-out** (each class rated by a rubric calibrated on the other nine): **3/10 exact, 8/10 within one band**,
-and the held-out scores rank the classes in the rater's order with Spearman ρ = **+0.61**. Both Excellent classes are
-recognised; Poor and Average are the hardest to tell apart (their mean scores are 1.24 and 1.37 out of 4).
-With two examples per band this is indicative, not proof.
+**Leave-one-out** (each class rated by a rubric calibrated on the other nine): the held-out scores rank the classes
+in the rater's order with Spearman ρ = **+0.58**, which is the real evidence that the rating carries signal. Exact
+band accuracy is **3/10** and **8/10 are within one band**, which on its own does not beat guessing: always answering
+"Poor" gets 4/10 exact, and always answering "Average" gets 8/10 within one band. Both Excellent classes are
+recognised; two classes are missed by two bands (a Good class rated Poor, a Poor class rated Good). Poor and Average
+are the hardest to tell apart (mean scores 1.24 and 1.54 out of 4; Good 2.07, Excellent 3.08). With two examples
+per band all of this is indicative, not proof.
 
 **What carried information** (ρ with the rater's order, in the expected direction):
 

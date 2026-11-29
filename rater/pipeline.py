@@ -91,6 +91,14 @@ def reliability_flags(probe: ProbeInfo, tr: Transcript, frames: list[FrameInfo],
         f.append("No speech was found in the audio.")
     if tr.translated:
         f.append(f"Speech detected as '{tr.language}' and translated to English: wording-based signals are less reliable.")
+    if getattr(tr, "mixed_language", False):
+        f.append("Some of the speech may not be English, or the language was uncertain: wording-based signals may be "
+                 "less reliable.")
+    t_s = sum(s.duration for s in tr.segments if s.role == "teacher")
+    c_s = sum(s.duration for s in tr.segments if s.role == "child")
+    if c_s > 0 and t_s / (t_s + c_s) < 0.5:
+        f.append("The main voice is not clearly the teacher's (a one-to-one class?): teacher and child roles may be "
+                 "swapped.")
     if tr.mode == "windows":
         f.append(f"Transcribed {tr.covered_s / 60:.0f} of {probe.duration_s / 60:.0f} minutes (opening, closing and "
                  "samples in between) to stay within the time limit.")

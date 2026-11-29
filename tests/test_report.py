@@ -74,3 +74,11 @@ def test_marker_near_right_edge_is_right_aligned():
 def test_homework_zero_wording_matches_what_is_measured():
     b = bullets("closing", signals(), assessment(), cal())
     assert any("No homework set at the end of the class" in x for x in b)
+
+
+def test_not_rated_report_renders():
+    a = assessment(rating="Not rated", score=float("nan"), confidence="low",
+                   criteria={k: None for k in ("opening", "interaction", "warmth", "closing", "presence")},
+                   signal_scores={n: None for n in SIGNAL_NAMES})
+    html = render_html(a, {n: Signal(n, None) for n in SIGNAL_NAMES}, cal(), [], [], 60, ["No speech was found in the audio."])
+    assert "Not rated" in html and "Score n/a" in html

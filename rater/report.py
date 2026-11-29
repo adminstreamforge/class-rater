@@ -64,7 +64,8 @@ TIPS = {
     "dead_air_pct": "Avoid long silences: talk through what the children are doing.",
     "audio_clip_pct": "Lower the microphone gain: the audio is distorting.",
 }
-RATING_COLOR = {"Excellent": "#059669", "Good": "#2563eb", "Average": "#d97706", "Poor": "#dc2626"}
+RATING_COLOR = {"Excellent": "#059669", "Good": "#2563eb", "Average": "#d97706", "Poor": "#dc2626",
+                "Not rated": "#6b7280"}
 
 
 def _fmt(name: str, v: float) -> str:
@@ -109,6 +110,8 @@ def headline(a: Assessment) -> str:
     if not present:
         return "Not enough evidence to compare criteria."
     best, worst = max(present, key=present.get), min(present, key=present.get)
+    if best == worst:
+        return f"Only {CRITERIA[best][0]} could be judged ({present[best]:.1f}/4)."
     return (f"Strongest: {CRITERIA[best][0]} ({present[best]:.1f}/4). "
             f"Biggest gap: {CRITERIA[worst][0]} ({present[worst]:.1f}/4).")
 

@@ -28,6 +28,8 @@ DIRECTION = {n: 1 for _, _, sigs in CRITERIA.values() for n in sigs}
 DIRECTION.update(camera_off_pct=-1, dead_air_pct=-1, audio_clip_pct=-1)
 MIN_RHO, MIN_SAMPLES = 0.3, 6
 DEFAULT_CUTS = [1.5, 2.25, 3.0]
+NOT_RATED = "Not rated"
+MIN_COVERAGE = 0.5          # below this share of criterion weight measured, confidence is low
 CALIBRATION_PATH = Path(__file__).with_name("calibration.json")
 
 
@@ -48,10 +50,17 @@ def isotonic(xs: list[float]) -> list[float]:
 def signal_score(v: float, anchors: list[float]) -> float:
     """Piecewise-linear 0-4 score: the four group anchors map to 0.5/1.5/2.5/3.5, half a step of headroom each end."""
     a = [float(x) for x in anchors]
-    for i in range(1, 4):
-        a[i] = max(a[i], a[i - 1] + 1e-9)
     step = (a[3] - a[0]) / 6.0
-    return float(np.interp(v, [a[0] - step, *a, a[3] + step], [0.0, 0.5, 1.5, 2.5, 3.5, 4.0]))
+    xs, ys = [a[0] - step, *a, a[3] + step], [0.0, 0.5, 1.5, 2.5, 3.5, 4.0]
+    px: list[float] = []
+    py: list[list[float]] = []
+    for x, y in zip(xs, ys):           # tied anchors (isotonic pooling) share one point: no cliff
+        if px and abs(x - px[-1]) <= 1e-12:
+            py[-1].append(y)
+        else:
+            px.append(x)
+            py.append([y])
+    return float(np.interp(v, px, [float(np.mean(g)) for g in py]))
 
 
 def _spearman(x: list[float], y: list[float]) -> float:
@@ -107,9 +116,9 @@ def overall(values: dict, cal: dict) -> tuple[float, dict, dict]:
     return sum(w[k] * crit[k] for k in w) / sum(w.values()), crit, sig
 
 
-def rate(score: float, cuts: list[float]) -> Rating:
+def rate(score: float, cuts: list[float]) -> str:
     if not math.isfinite(score):
-        return "Poor"
+        return NOT_RATED
     return RATINGS[sum(score >= c for c in cuts)]
 
 
@@ -139,7 +148,7 @@ def load_calibration(path: Path | None = None) -> dict:
 
 @dataclass
 class Assessment:
-    rating: Rating
+    rating: str                 # a Rating, or NOT_RATED when nothing could be measured
     score: float
     confidence: str
     criteria: dict
@@ -147,6 +156,15 @@ class Assessment:
     flags: list[str] = field(default_factory=list)
 
 
+def coverage(crit: dict, cal: dict) -> float:
+    """Share of the total criterion weight that could actually be scored for this recording."""
+    total = sum(c["weight"] for c in cal["criteria"].values())
+    return sum(c["weight"] for k, c in cal["criteria"].items() if crit.get(k) is not None) / (total or 1.0)
+
+
 def assess(values: dict, cal: dict, flags: list[str]) -> Assessment:
     total, crit, sig = overall(values, cal)
-    return Assessment(rate(total, cal["cuts"]), total, confidence(total, cal["cuts"], flags), crit, sig, list(flags))
+    conf = confidence(total, cal["cuts"], flags)
+    if coverage(crit, cal) < MIN_COVERAGE:
+        conf = "low"
+    return Assessment(rate(total, cal["cuts"]), total, conf, crit, sig, list(flags))

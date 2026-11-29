@@ -51,23 +51,27 @@ class Transcriber:
         from faster_whisper import WhisperModel
         self.model = WhisperModel(model_size, device="cpu", compute_type="int8", cpu_threads=cpu_threads)
 
-    def detect_language(self, audio: np.ndarray) -> tuple[str, float]:
+    def detect_language(self, audio: np.ndarray) -> tuple[str, float, bool]:
         """Probability-weighted vote over five 2-minute windows spread across the class. The opening alone misleads:
         an English class with Malayalam small talk at the start was detected as Malayalam (p=0.84)."""
         win = SR * 120
         starts = [int(f * (len(audio) - win)) for f in (0.1, 0.3, 0.5, 0.7, 0.9)] if len(audio) > win else [0]
         votes: dict[str, float] = {}
+        windows: list[tuple[str, float]] = []
         for st in starts:
             # info is computed eagerly; the segment generator is never consumed, so no decoding cost.
             _, info = self.model.transcribe(audio[st: st + win], vad_filter=True, language=None)
+            windows.append((info.language, float(info.language_probability)))
             votes[info.language] = votes.get(info.language, 0.0) + float(info.language_probability)
         lang = max(votes, key=votes.get)
-        return lang, votes[lang] / (sum(votes.values()) or 1.0)
+        share = votes[lang] / (sum(votes.values()) or 1.0)
+        mixed = share < 0.8 or any(other != lang and p >= 0.5 for other, p in windows)
+        return lang, share, mixed
 
     def transcribe(self, audio: np.ndarray, budget_s: float,
                    on_progress: Callable[[float], None] | None = None) -> Transcript:
         duration = len(audio) / SR
-        lang, prob = self.detect_language(audio)
+        lang, prob, mixed = self.detect_language(audio)
         translate = lang != "en" and prob >= 0.5
         windows = plan_windows(duration, budget_s)
         total = sum(b - a for a, b in windows) or 1.0
@@ -84,4 +88,5 @@ class Transcriber:
                 if on_progress:
                     on_progress(min(1.0, (done + s.end) / total))
             done += b - a
-        return Transcript(lang, prob, translate, "full" if len(windows) == 1 else "windows", windows, segments)
+        return Transcript(lang, prob, translate, "full" if len(windows) == 1 else "windows", windows, segments,
+                          mixed_language=mixed)

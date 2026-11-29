@@ -39,9 +39,11 @@ def compute_signals(tr: Transcript, frames: list[FrameInfo], audio: np.ndarray,
     segs = sorted(tr.segments, key=lambda s: s.start)
     cov_min = max(tr.covered_s / 60.0, 1e-9)
     v: dict[str, Signal] = {n: Signal(n, None) for n in SIGNAL_NAMES}
-    v["audio_clip_pct"] = Signal("audio_clip_pct", prosody.clip_fraction(audio))
+    v["audio_clip_pct"] = Signal("audio_clip_pct", prosody.clip_fraction(audio) if len(audio) else None)
     _presence(v, frames, segs)
     if not segs:
+        if len(audio) and tr.covered_s > 0:      # audio but nobody speaking is all dead air
+            v["dead_air_pct"] = Signal("dead_air_pct", 1.0, [Evidence(None, "no speech found in the audio")])
         return v
     t0, t_end = segs[0].start, segs[-1].end
     teacher = [s for s in segs if s.role == "teacher"]

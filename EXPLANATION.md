@@ -11,8 +11,8 @@ observation in the report carries a timestamp and a quote.
 **What worked.** Keeping measurement and judgement separate made mistakes visible. Each transcript signal is
 checked twice: it must rank the classes the way Zoom's speaker-labelled transcript does, and it must follow the
 reviewer's ordering. The strongest signals are children speaking in the first minutes, small talk and introductions,
-questions, and homework set at the end. Leave-one-out: 3/10 exact, 8/10 within one band, rank correlation 0.61.
-Both Excellent classes are recognised.
+questions, and homework set at the end. Leave-one-out, the held-out scores rank the classes with correlation 0.58
+and both Excellent classes are recognised; exact accuracy (3/10) does not beat always guessing "Poor" (4/10).
 
 **What failed.** A chess-vocabulary hint made Whisper three times slower and lose 29% of the words on real audio.
 The language check called an English class Malayalam. Most "homework" mentions were the teacher reviewing last
