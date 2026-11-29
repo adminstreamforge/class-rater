@@ -24,3 +24,7 @@ __pycache__/
 .env
 .gradio/
 flagged/
+
+# Plan-execution scratch (ledger, briefs)
+.superpowers/
+mock/

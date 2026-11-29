@@ -1,0 +1,11 @@
+faster-whisper==1.2.1
+sherpa-onnx==2.0.3
+scikit-learn==1.9.1
+librosa==0.11.0
+opencv-python-headless>=4.10,<5
+fastembed==0.9.1
+gdown==6.5.2
+requests>=2.32
+pyyaml==6.0.4
+numpy>=1.26,<3
+gradio==6.32.0
