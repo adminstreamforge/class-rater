@@ -7,8 +7,8 @@ Upload a recording of an online chess class (or paste a Google Drive / direct vi
 watches the class and rates it **Poor, Average, Good or Excellent**, with the evidence behind the rating.
 
 **Everything runs on this server with open-source models. Nothing is sent to any outside AI service, and the
-recording is deleted as soon as the report is ready.** An hour-long class takes several minutes on this free CPU,
-so keep this tab open while it works."""
+recording is deleted as soon as the report is ready.** This free server is slow: a 45-minute class takes about
+20 minutes (longer classes, longer), so keep this tab open while it works."""
 
 TRY_IT = f"""No recording to hand? Paste this link to a **synthetic** two-minute class (computer voices, no real people):
 `{SAMPLE_LINK}`"""

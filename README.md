@@ -102,7 +102,8 @@ per band all of this is indicative, not proof.
 (mean error 0.094). Children's short replies on a mixed Zoom track are the hard part.
 
 **Speed and memory**: on the hosted app a 47-minute synthetic class (`test-media` release) took about 5 minutes end
-to end; real classes have more speech, so allow 10 minutes or more for an hour-long class. Speech is transcribed in
+to end, but real classes are much slower: a real 45-minute class took 19 minutes at 2 CPU threads on a laptop
+(13 transcribing, 4 separating voices), so expect 20 minutes or more on the free host. Speech is transcribed in
 pieces of about 5 minutes, cut at quiet moments: decoding a 45-minute class in one call peaked at 3.5 GB and the free
 host (about 2.7 GB) killed the app; in pieces the same class peaks under 1 GB.
 

@@ -21,4 +21,4 @@ signal that is shown but not scored.
 
 **Limitations.** Ten labels cannot validate four bands, and Poor versus Average is barely separable. On mixed Zoom
 audio the teacher/child split is only approximate (talk share within ±0.10 for 7 of 12 classes). Non-English
-classes are translated and less reliable. The free CPU takes several minutes per hour of class.
+classes are translated and less reliable. Assessing a 45-minute class takes about 20 minutes.
