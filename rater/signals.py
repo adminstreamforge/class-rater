@@ -13,7 +13,8 @@ SIGNAL_NAMES = ("open_greeting", "open_child_turns", "open_rapport", "lesson_sta
                 "praise_pm", "pitch_var_st", "loudness_var_db", "teacher_wpm",
                 "homework", "close_recap", "close_goodbye",
                 "teacher_face_pct", "camera_off_pct", "face_luma", "face_sharpness", "dead_air_pct", "audio_clip_pct")
-OPEN_S, RAPPORT_S, RECAP_S, BYE_S = 360.0, 480.0, 600.0, 300.0
+OPEN_S, RAPPORT_S, RECAP_S, BYE_S, HOMEWORK_S = 360.0, 480.0, 600.0, 300.0, 900.0
+SPEECH = ("teacher", "child", "unknown")      # phrase signals: whoever said it (voice split is approximate), not media
 DEAD_AIR_S = 20.0
 ANSWER_WITHIN_S = 8.0
 
@@ -50,11 +51,11 @@ def compute_signals(tr: Transcript, frames: list[FrameInfo], audio: np.ndarray,
         return semantic.match_indices(segs, kind, t_from=a, t_to=b) if semantic else set()
 
     # Opening & rapport
-    g = hits(segs, "greeting", t_from=t0, t_to=t0 + OPEN_S)
+    g = hits(segs, "greeting", roles=SPEECH, t_from=t0, t_to=t0 + OPEN_S)
     v["open_greeting"] = Signal("open_greeting", float(len(g)), _ev(g))
     oc = [t for t in tn if t.role == "child" and t0 <= t.start <= t0 + OPEN_S]
     v["open_child_turns"] = Signal("open_child_turns", float(len(oc)), [Evidence(t.start, quote(t.text, 40)) for t in oc[:2]])
-    r = hits(segs, "rapport", t_from=t0, t_to=t0 + RAPPORT_S, extra=sem("rapport", t0, t0 + RAPPORT_S))
+    r = hits(segs, "rapport", roles=SPEECH, t_from=t0, t_to=t0 + RAPPORT_S, extra=sem("rapport", t0, t0 + RAPPORT_S))
     v["open_rapport"] = Signal("open_rapport", float(len(r)), _ev(r))
     ls, ls_ev = lesson_start_min(segs, t0)
     v["lesson_start_min"] = Signal("lesson_start_min", ls, ls_ev)
@@ -83,7 +84,7 @@ def compute_signals(tr: Transcript, frames: list[FrameInfo], audio: np.ndarray,
         q = [s for s in teacher if "?" in s.text]
         v["questions_pm"] = Signal("questions_pm", len(q) / cov_min, [Evidence(s.start, quote(s.text)) for s in q[:2]])
         # Warmth & energy
-        p = hits(segs, "praise")
+        p = hits(segs, "praise", roles=SPEECH)
         v["praise_pm"] = Signal("praise_pm", len(p) / cov_min, _ev(p, 2))
         words = sum(len(s.text.split()) for s in teacher)
         tmin = sum(s.duration for s in teacher) / 60.0
@@ -92,11 +93,12 @@ def compute_signals(tr: Transcript, frames: list[FrameInfo], audio: np.ndarray,
         v["loudness_var_db"] = Signal("loudness_var_db", prosody.loudness_var_db(audio, segs))
         # Closing & homework
         # Phrase-only: the embedding model scores in-class "let us solve a puzzle" above real homework lines.
-        hw = hits(segs, "homework")
+        # Only the last 15 minutes: "did you do the homework?" at the start is review, not setting homework.
+        hw = hits(segs, "homework", roles=SPEECH, t_from=t_end - HOMEWORK_S)
         v["homework"] = Signal("homework", float(len(hw)), _ev(hw))
-        rc = hits(segs, "recap", t_from=t_end - RECAP_S)
+        rc = hits(segs, "recap", roles=SPEECH, t_from=t_end - RECAP_S)
         v["close_recap"] = Signal("close_recap", float(len(rc)), _ev(rc, 2))
-        gb = hits(segs, "goodbye", t_from=t_end - BYE_S)
+        gb = hits(segs, "goodbye", roles=SPEECH, t_from=t_end - BYE_S)
         v["close_goodbye"] = Signal("close_goodbye", float(len(gb)), _ev(gb, 2))
 
     v["dead_air_pct"] = _dead_air(tr, segs)

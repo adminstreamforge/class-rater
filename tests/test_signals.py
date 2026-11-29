@@ -64,3 +64,23 @@ def test_homework_is_phrase_only_even_with_a_semantic_matcher():
     audio = np.zeros(16000 * 1800, np.float32)
     sig = compute_signals(class_transcript(), frames(), audio, semantic=_MatchEverything())
     assert sig["homework"].value == 1
+
+
+def test_homework_counts_only_when_set_near_the_end():
+    """Asking about last week's homework at the start is not giving homework (sample average-2: 6 mentions, all
+    in the first 6 minutes; rater: 'should give HWs')."""
+    segs = [seg(60, 3, "Did you complete the homework?", "teacher"), seg(65, 2, "Yes ma'am", "child"),
+            seg(400, 4, "The knight moves in an L shape on the board.", "teacher"),
+            seg(1790, 2, "Bye everyone!", "teacher")]
+    tr = Transcript("en", 0.99, False, "full", [(0, 1800)], segs)
+    sig = compute_signals(tr, frames(), np.zeros(16000 * 1800, np.float32))
+    assert sig["homework"].value == 0
+
+
+def test_goodbye_and_greeting_count_whoever_says_them():
+    """The voice split is approximate; a goodbye exchange counts even if the teacher's 'bye' was heard as a child."""
+    segs = [seg(5, 2, "Hello ma'am!", "child"), seg(400, 4, "The knight moves in an L shape on the board.", "teacher"),
+            seg(1790, 2, "Bye ma'am, good night!", "child"), seg(1795, 1, "Bye!", "unknown")]
+    tr = Transcript("en", 0.99, False, "full", [(0, 1800)], segs)
+    sig = compute_signals(tr, frames(), np.zeros(16000 * 1800, np.float32))
+    assert sig["close_goodbye"].value == 2 and sig["open_greeting"].value == 1

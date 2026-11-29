@@ -14,9 +14,11 @@ PHRASES = yaml.safe_load((Path(__file__).with_name("phrases.yaml")).read_text(en
 _STOP = {w.lower() for w in PHRASES["name_stoplist"]}
 _CHESS = {w.lower() for w in PHRASES["chess_terms"]}
 _WORD = re.compile(r"[a-z]+(?:'[a-z]+)?")
+_NOT_CHESS = re.compile(r"\bgood ?nights?\b")          # 'night' counts as a misheard knight, but not here
 _VOC = [
     re.compile(r"(?:^|[.!?]\s+)([A-Z][a-z]{2,})\s*[,?!]"),   # "Riya, …" at the start of a sentence
-    re.compile(r"\b(?:yes|okay|ok|good|very good|thank you|thanks|hi|hello|bye|well done|excellent|great|come on)\s*,?\s+([A-Z][a-z]{2,})\b", re.I),
+    # (?i:...) keeps only the lead-in words case-insensitive; the name itself must be capitalised
+    re.compile(r"\b(?i:yes|okay|ok|good|very good|thank you|thanks|hi|hello|bye|well done|excellent|great|come on)\s*,?\s+([A-Z][a-z]{2,})\b"),
     re.compile(r",\s*([A-Z][a-z]{2,})\s*[?.!]?\s*$"),
 ]
 
@@ -77,7 +79,8 @@ def lesson_start_min(segments: list[Segment], t0: float, window_s: float = 60.0,
                      cap_min: float = 8.0) -> tuple[float | None, list[Evidence]]:
     marks = []
     for s in segments:
-        terms = [w for w in _WORD.findall(s.text.lower()) if w in _CHESS]
+        text = _NOT_CHESS.sub(" ", s.text.lower())
+        terms = [w for w in _WORD.findall(text) if w in _CHESS]
         marks.extend((s.start, w, s) for w in terms)
     marks.sort(key=lambda m: m[0])
     for k, (t, _, seg) in enumerate(marks):

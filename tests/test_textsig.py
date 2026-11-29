@@ -63,3 +63,22 @@ def test_lesson_start_counts_misheard_knight():
             S(130, "Yes, the night and the queen.")]
     v, _ = lesson_start_min(segs, t0=0)
     assert v is not None and abs(v - 2.0) < 0.01
+
+
+def test_greetings_are_not_names():
+    """re.I on the vocative pattern let 'Good evening' capture 'evening' as a child's name (sample excellent-1)."""
+    segs = [S(1, "Good evening, man."), S(3, "Good evening everyone."), S(5, "Good evening, Riya!"), S(7, "Very good Riya.")]
+    n, ev = names_addressed(segs)
+    assert n == 1 and ev[0].text.startswith("Riya")
+
+
+def test_lesson_start_ignores_good_night_and_let_me_check():
+    """'Good night.' and 'let me check' are not chess talk (sample excellent-1 and weak-1)."""
+    segs = [S(0, "Good night. Good night everyone."), S(10, "Good night!"), S(20, "Okay let me check."),
+            S(25, "Let me check again, check it.")]
+    assert lesson_start_min(segs, t0=0)[0] is None
+
+
+def test_good_night_does_not_make_a_chess_window():
+    segs = [S(0, "Good night, good night."), S(10, "Good night, the queen is here.")]
+    assert lesson_start_min(segs, t0=0)[0] is None      # only 'queen' is chess here
