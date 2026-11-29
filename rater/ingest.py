@@ -2,10 +2,11 @@
 from __future__ import annotations
 
 import ipaddress
+import re
 import socket
 from pathlib import Path
 from typing import Literal
-from urllib.parse import urljoin, urlparse
+from urllib.parse import parse_qs, urljoin, urlparse
 
 import requests
 
@@ -77,16 +78,33 @@ def _download_http_checked(url: str, dest: Path) -> Path:
     raise IngestError("That link redirects too many times.")
 
 
+DRIVE_MSG = ("Couldn't download from Google Drive. Make sure the file is shared as 'Anyone with the link'. "
+             "If it is, Drive may be limiting downloads of that file right now: try again later or upload the file.")
+
+
+def gdrive_id(url: str) -> str:
+    u = urlparse(url.strip())
+    m = re.search(r"/d/([\w-]{10,})", u.path)
+    if m:
+        return m.group(1)
+    ids = parse_qs(u.query).get("id")
+    if ids and re.fullmatch(r"[\w-]{10,}", ids[0]):
+        return ids[0]
+    raise IngestError("Couldn't find the file ID in that Google Drive link. Use the video file's Share link.")
+
+
 def _download_gdrive(url: str, dest: Path) -> Path:
-    import gdown
+    """Drive's direct download URL; confirm=t skips the "can't scan for viruses" page shown for large files.
+    Goes through the same hop-by-hop checked download as any other link."""
+    direct = f"https://drive.usercontent.google.com/download?id={gdrive_id(url)}&export=download&confirm=t"
     try:
-        out = gdown.download(url, str(dest), quiet=True, fuzzy=True)
-    except Exception as e:  # gdown raises its own errors for private or missing files
-        raise IngestError("Couldn't download from Google Drive. Make sure the file is shared as "
-                          "'Anyone with the link'.") from e
-    if not out or not Path(out).exists() or Path(out).stat().st_size < 1024:
-        raise IngestError("Couldn't download from Google Drive. Make sure the file is shared as 'Anyone with the link'.")
-    return Path(out)
+        return _download_http_checked(direct, dest)
+    except IngestError as e:
+        if "larger than" in str(e):
+            raise
+        raise IngestError(DRIVE_MSG) from e          # a sign-in page (private) or a quota page arrives as HTML
+    except (requests.RequestException, UnicodeError) as e:
+        raise IngestError(DRIVE_MSG) from e
 
 
 def fetch(upload_path: str | None, link: str | None, workdir: Path) -> Path:

@@ -87,6 +87,35 @@ def test_http_error_status_is_reported(monkeypatch, tmp_path):
         fetch(None, "https://example.com/missing.mp4", tmp_path)
 
 
+@pytest.mark.parametrize("link", [
+    "https://drive.google.com/file/d/1AbC_def-GHIjkl/view?usp=sharing",
+    "https://drive.google.com/open?id=1AbC_def-GHIjkl",
+    "https://drive.google.com/uc?id=1AbC_def-GHIjkl&export=download",
+])
+def test_drive_links_download_the_file_through_drives_direct_url(monkeypatch, tmp_path, link):
+    """Regression: gdown 6 dropped the `fuzzy` argument, so every Drive link failed with a misleading message."""
+    seen = []
+    monkeypatch.setattr(ingest.socket, "getaddrinfo", lambda *a, **k: [(2, 1, 6, "", ("142.250.1.1", 443))])
+    monkeypatch.setattr(ingest.requests, "get",
+                        lambda url, **k: seen.append(url) or _Resp({"content-type": "video/mp4"}, body=b"\x00" * 4096))
+    p = fetch(None, link, tmp_path)
+    assert seen[0] == "https://drive.usercontent.google.com/download?id=1AbC_def-GHIjkl&export=download&confirm=t"
+    assert p.exists() and p.stat().st_size == 4096
+
+
+def test_drive_page_instead_of_video_explains_sharing(monkeypatch, tmp_path):
+    """A private file redirects to a sign-in page and a busy one to a quota page: both arrive as HTML."""
+    monkeypatch.setattr(ingest.socket, "getaddrinfo", lambda *a, **k: [(2, 1, 6, "", ("142.250.1.1", 443))])
+    monkeypatch.setattr(ingest.requests, "get", lambda *a, **k: _Resp({"content-type": "text/html"}))
+    with pytest.raises(IngestError, match="Anyone with the link"):
+        fetch(None, "https://drive.google.com/file/d/1AbC_def-GHIjkl/view", tmp_path)
+
+
+def test_drive_link_without_a_file_id(tmp_path):
+    with pytest.raises(IngestError, match="file ID"):
+        fetch(None, "https://drive.google.com/drive/my-drive", tmp_path)
+
+
 def test_missing_upload_falls_back_to_link_or_asks_again(monkeypatch, tmp_path):
     gone = str(tmp_path / "deleted.mp4")
     monkeypatch.setattr(ingest, "_download_http", lambda url, dest: dest)
