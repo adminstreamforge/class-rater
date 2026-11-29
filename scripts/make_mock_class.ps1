@@ -30,8 +30,10 @@ $lines = @(
 )
 $synth = New-Object System.Speech.Synthesis.SpeechSynthesizer
 $names = @($synth.GetInstalledVoices() | ForEach-Object { $_.VoiceInfo.Name })
-$teacher = ($names | Where-Object { $_ -match "Zira" } | Select-Object -First 1); if (-not $teacher) { $teacher = $names[0] }
-$student = ($names | Where-Object { $_ -match "David" } | Select-Object -First 1); if (-not $student) { $student = $names[-1] }
+# Pick one female and one male voice so the two speakers sound clearly different.
+$voices = @($synth.GetInstalledVoices() | ForEach-Object { $_.VoiceInfo })
+$teacher = ($voices | Where-Object { $_.Gender -eq "Female" } | Select-Object -First 1).Name; if (-not $teacher) { $teacher = $names[0] }
+$student = ($voices | Where-Object { $_.Gender -eq "Male" } | Select-Object -First 1).Name; if (-not $student) { $student = $names[-1] }
 Write-Output "Teacher voice: $teacher / student voice: $student"
 $gap = Join-Path $tmp "gap.wav"
 ffmpeg -v error -y -f lavfi -i "anullsrc=r=22050:cl=mono" -t 0.6 -c:a pcm_s16le $gap
