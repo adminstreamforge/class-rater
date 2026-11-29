@@ -1,0 +1,62 @@
+# Phrase lists (case-insensitive regex) and sentence-embedding prototypes.
+greeting: ['\bhello\b', '\bhi\b', '\bhey\b', '\bgood (morning|afternoon|evening)\b', '\bhow are you\b', '\bwelcome\b']
+rapport:
+  - '\bhow (was|is) your (day|week|school|weekend|exam)\b'
+  - '\bwhat did you (do|eat|play)\b'
+  - '\bintroduce (yourself|yourselves)\b'
+  - '\b(tell|say) (me|us) (your|about your) name\b'
+  - '\bwhat is your name\b'
+  - '\bwhich (class|grade|standard) (are you|do you)\b'
+  - '\bwhere are you from\b'
+  - '\bnew (student|friend|joinee|joiner)s?\b'
+praise:
+  - '\bvery good\b'
+  - '\bwell done\b'
+  - '\bexcellent\b'
+  - '\bgreat\b'
+  - '\bgood job\b'
+  - '\bsuper\b'
+  - '\bbrilliant\b'
+  - '\bawesome\b'
+  - '\bperfect\b'
+  - '\bfantastic\b'
+  - '\bamazing\b'
+  - '\bgood (move|answer|try|thinking|work)\b'
+  - '\bnice (move|job|try|answer|work)\b'
+homework:
+  - '\bhome ?works?\b'
+  - '\bh\.? ?w\.?\b'
+  - '\bassignments?\b'
+  - '\bworksheets?\b'
+  - '\bpractice (at|from) home\b'
+  - '\b(solve|do|finish|complete|try) (these|those|the|all the)( \w+)? puzzles? (at home|before (the )?next class)\b'
+recap:
+  - '\btoday we (learn|learned|learnt|saw|studied|covered|discussed|did)\b'
+  - '\bwhat did we learn\b'
+  - '\b(recap|revise|revision|summary|summari[sz]e)\b'
+  - '\bin today''?s class\b'
+goodbye: ['\bbye\b', '\bsee you\b', '\bnext class\b', '\btake care\b', '\bgood ?night\b', '\bthank you\b']
+chess_terms: [pawn, pawns, knight, knights, bishop, bishops, rook, rooks, queen, queens, king, kings, castle, castling,
+  check, checkmate, mate, stalemate, board, square, squares, diagonal, puzzle, puzzles, opening, endgame,
+  capture, captures, piece, pieces, fork, pin, skewer, move, moves, attack, defend, lichess, chess]
+prototypes:
+  rapport: ["how was your day", "what did you do at school today", "please introduce yourself",
+            "tell us your name and which class you are in", "we have a new friend joining us today",
+            "did you play any chess this week"]
+  homework: ["for homework please solve these puzzles", "complete this assignment before the next class",
+             "practice these at home and show me next time"]
+# 'yes'/'no' must stay quoted: YAML 1.1 would read them as booleans.
+name_stoplist: [okay, ok, 'yes', yeah, yep, 'no', nope, so, now, what, who, why, how, where, when, which, then, the, this,
+  that, these, those, there, here, and, but, or, if, can, could, will, would, should, do, does, did, is, are, was,
+  were, have, has, had, let, lets, please, thank, thanks, sorry, wait, right, alright, all, very, good, great, nice,
+  super, excellent, perfect, correct, wrong, hello, hey, bye, sir, madam, maam, mam, teacher, everyone, everybody,
+  guys, friends, children, kids, student, students, today, tomorrow, yesterday, monday, tuesday, wednesday,
+  thursday, friday, saturday, sunday, january, february, march, april, may, june, july, august, september,
+  october, november, december, king, queen, rook, bishop, knight, pawn, check, checkmate, mate, white, black,
+  chess, lichess, zoom, google, hmm, mmm, umm, uh, oh, ah, wow, huh, one, two, three, four, five, six, seven, eight,
+  nine, ten, first, second, next, last, just, also, again, because, like, maybe, actually, really, sure, fine,
+  come, see, look, tell, say, try, think, know, listen, watch, move, take, give, put, show, open, turn, unmute,
+  mute, camera, screen, board, puzzle, english, hindi, india, video, class, game, games, done, ready, not, you,
+  we, they, he, she, it, my, your, our, their, his, her, its, me, us, them, him, anyone, someone, nobody,
+  everything, nothing, something, after, before, both, each, even, every, more, most, other, same, such,
+  only, own, too, any, few, many, much, some, well, ma, mom, dad, brother, sister, friend]
