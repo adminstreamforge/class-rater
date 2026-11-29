@@ -92,3 +92,46 @@ def test_mixed_language_is_detected_without_translating():
     t.model = _VotingWhisper([("ml", 0.6), ("ml", 0.6), ("ml", 0.6), ("en", 0.99), ("en", 0.99)])
     tr = t.transcribe(np.zeros(16000 * 1800, np.float32), budget_s=3600)
     assert tr.language == "en" and not tr.translated and tr.mixed_language
+
+
+class _W:
+    def __init__(self, s, e, word): self.start, self.end, self.word = s, e, word
+
+
+class _S:
+    def __init__(self):
+        self.start, self.end, self.text, self.words = 1.0, 1.5, " hi", [_W(1.0, 1.5, " hi")]
+
+
+class _PieceWhisper:
+    def __init__(self): self.lengths = []
+    def transcribe(self, audio, **kw):
+        if kw.get("word_timestamps"):
+            self.lengths.append(len(audio) / 16000)
+            return iter([_S()]), _Info()
+        return iter([]), _Info()
+
+
+def test_long_class_is_transcribed_in_pieces_to_bound_memory():
+    """Regression: a 45-minute class decoded in one call peaked at 3.5 GB (Whisper's features for the whole class)
+    and the free host (2.7 GB) killed the app. Pieces of about 5 minutes keep the peak low; timestamps stay absolute."""
+    import numpy as np
+    from rater.asr import Transcriber
+    t = Transcriber.__new__(Transcriber)
+    t.model = _PieceWhisper()
+    tr = t.transcribe(np.zeros(16000 * 1000, np.float32), budget_s=5300)
+    assert tr.mode == "full" and len(t.model.lengths) >= 4
+    assert max(t.model.lengths) <= 320 and abs(sum(t.model.lengths) - 1000) < 1
+    starts = [s.start for s in tr.segments]
+    assert starts[0] == 1.0 and all(b - a >= 200 for a, b in zip(starts, starts[1:]))
+
+
+def test_pieces_are_cut_at_a_quiet_moment():
+    import numpy as np
+    from rater.asr import piece_bounds
+    rng = np.random.default_rng(0)
+    audio = (0.3 * rng.standard_normal(16000 * 700)).astype(np.float32)
+    audio[16000 * 293: 16000 * 294] = 0.0                     # a pause 7 s before the nominal 300 s cut
+    b = piece_bounds(audio, 0.0, 700.0, max_s=300.0, search_s=10.0)
+    assert b[0][0] == 0.0 and b[-1][1] == 700.0 and all(x[1] == y[0] for x, y in zip(b, b[1:]))
+    assert 293.0 <= b[0][1] <= 294.0

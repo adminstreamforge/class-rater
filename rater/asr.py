@@ -29,6 +29,22 @@ def plan_windows(duration_s: float, budget_s: float, head_s: float = 720.0, tail
     return windows
 
 
+def piece_bounds(audio: np.ndarray, a: float, b: float, max_s: float = 300.0,
+                 search_s: float = 10.0) -> list[tuple[float, float]]:
+    """Split [a, b] into contiguous pieces of about max_s, each cut at the quietest 0.1 s within search_s before or
+    after the nominal cut. Whisper computes features for a whole call at once: a 45-minute call peaked at 3.5 GB."""
+    bounds, start, frame = [], a, SR // 10
+    while b - start > max_s:
+        lo, hi = start + max_s - search_s, min(start + max_s + search_s, b)
+        seg = audio[int(lo * SR): int(hi * SR)]
+        n = len(seg) // frame
+        cut = lo + (int(np.argmin((seg[: n * frame].reshape(n, frame) ** 2).mean(axis=1))) + 0.5) * 0.1 if n else start + max_s
+        bounds.append((start, cut))
+        start = cut
+    bounds.append((start, b))
+    return bounds
+
+
 def _mk(ws: list[tuple[float, float, str]]) -> Segment:
     return Segment(ws[0][0], ws[-1][1], "".join(w[2] for w in ws).strip())
 
@@ -76,7 +92,8 @@ class Transcriber:
         windows = plan_windows(duration, budget_s)
         total = sum(b - a for a, b in windows) or 1.0
         done, segments = 0.0, []
-        for a, b in windows:
+        pieces = [p for a, b in windows for p in piece_bounds(audio, a, b)]
+        for a, b in pieces:
             chunk = audio[int(a * SR): int(b * SR)]
             segs, _ = self.model.transcribe(
                 chunk, language=lang if translate else "en", task="translate" if translate else "transcribe",
