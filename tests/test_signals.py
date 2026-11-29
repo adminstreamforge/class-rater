@@ -51,3 +51,16 @@ def test_compute_signals_without_speech_or_frames():
     sig = compute_signals(empty, [], np.zeros(16000 * 600, np.float32))
     assert sig["turn_switches_pm"].value is None and sig["teacher_face_pct"].value is None
     assert sig["homework"].value is None and sig["audio_clip_pct"].value == 0.0
+
+
+class _MatchEverything:
+    def match_indices(self, segments, kind, roles=("teacher",), t_from=None, t_to=None):
+        return {i for i, s in enumerate(segments) if s.role in roles}
+
+
+def test_homework_is_phrase_only_even_with_a_semantic_matcher():
+    """bge-small scored 'Now let us solve a puzzle' (in class) 0.76 vs a real homework line 0.74, so meaning-based
+    matching cannot tell homework from classwork: only the phrase list counts."""
+    audio = np.zeros(16000 * 1800, np.float32)
+    sig = compute_signals(class_transcript(), frames(), audio, semantic=_MatchEverything())
+    assert sig["homework"].value == 1

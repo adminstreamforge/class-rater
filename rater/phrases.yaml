@@ -44,8 +44,6 @@ prototypes:
   rapport: ["how was your day", "what did you do at school today", "please introduce yourself",
             "tell us your name and which class you are in", "we have a new friend joining us today",
             "did you play any chess this week"]
-  homework: ["for homework please solve these puzzles", "complete this assignment before the next class",
-             "practice these at home and show me next time"]
 # 'yes'/'no' must stay quoted: YAML 1.1 would read them as booleans.
 name_stoplist: [okay, ok, 'yes', yeah, yep, 'no', nope, so, now, what, who, why, how, where, when, which, then, the, this,
   that, these, those, there, here, and, but, or, if, can, could, will, would, should, do, does, did, is, are, was,

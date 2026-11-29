@@ -91,7 +91,8 @@ def compute_signals(tr: Transcript, frames: list[FrameInfo], audio: np.ndarray,
         v["pitch_var_st"] = Signal("pitch_var_st", prosody.pitch_var_st(audio, segs))
         v["loudness_var_db"] = Signal("loudness_var_db", prosody.loudness_var_db(audio, segs))
         # Closing & homework
-        hw = hits(segs, "homework", extra=sem("homework"))
+        # Phrase-only: the embedding model scores in-class "let us solve a puzzle" above real homework lines.
+        hw = hits(segs, "homework")
         v["homework"] = Signal("homework", float(len(hw)), _ev(hw))
         rc = hits(segs, "recap", t_from=t_end - RECAP_S)
         v["close_recap"] = Signal("close_recap", float(len(rc)), _ev(rc, 2))
