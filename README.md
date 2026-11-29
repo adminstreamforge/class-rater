@@ -3,7 +3,7 @@
 Upload a recording of an 8x8 online chess class for children (or paste a Google Drive / direct link) and the app
 rates it **Poor, Average, Good or Excellent**, with timestamped evidence and concrete suggestions.
 
-**Hosted app:** HOSTED_LINK (Streamlit Community Cloud, free tier: if nobody has opened it for a while it sleeps;
+**Hosted app:** https://class-rater-koamyskfzvctc979uy3gdc.streamlit.app/ (Streamlit Community Cloud, free tier: if nobody has opened it for a while it sleeps;
 click "wake up" and give it a minute).
 
 No recording to hand? Paste this link into the app: it is a **synthetic** two-minute class made with computer voices
