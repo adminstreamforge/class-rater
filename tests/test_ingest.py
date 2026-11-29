@@ -1,0 +1,68 @@
+import pytest
+
+from rater import ingest
+from rater.ingest import IngestError, classify_link, fetch
+
+
+def test_classify_links():
+    assert classify_link("https://drive.google.com/file/d/abc123/view?usp=sharing") == "gdrive"
+    assert classify_link("https://drive.google.com/open?id=abc123") == "gdrive"
+    assert classify_link("https://example.com/class.mp4") == "http"
+
+
+def test_rejects_youtube():
+    with pytest.raises(IngestError, match="YouTube"):
+        classify_link("https://www.youtube.com/watch?v=x")
+
+
+def test_rejects_drive_folder_and_bad_scheme():
+    with pytest.raises(IngestError, match="folder"):
+        classify_link("https://drive.google.com/drive/folders/xyz")
+    with pytest.raises(IngestError):
+        classify_link("file:///etc/passwd")
+
+
+def test_rejects_private_ip(monkeypatch, tmp_path):
+    monkeypatch.setattr(ingest.socket, "getaddrinfo", lambda *a, **k: [(2, 1, 6, "", ("10.0.0.5", 443))])
+    with pytest.raises(IngestError, match="public"):
+        fetch(None, "https://internal.example/x.mp4", tmp_path)
+
+
+class _Resp:
+    def __init__(self, headers, redirect=False, body=b"<html>"):
+        self.headers, self.is_redirect, self._body = headers, redirect, body
+    def raise_for_status(self): pass
+    def iter_content(self, n): yield self._body
+    def __enter__(self): return self
+    def __exit__(self, *a): pass
+
+
+def test_rejects_html_response(monkeypatch, tmp_path):
+    monkeypatch.setattr(ingest.socket, "getaddrinfo", lambda *a, **k: [(2, 1, 6, "", ("93.184.216.34", 443))])
+    monkeypatch.setattr(ingest.requests, "get", lambda *a, **k: _Resp({"content-type": "text/html; charset=utf-8"}))
+    with pytest.raises(IngestError, match="web page"):
+        fetch(None, "https://example.com/page", tmp_path)
+
+
+def test_redirect_to_private_ip_is_blocked(monkeypatch, tmp_path):
+    """Every redirect hop is re-checked, so a public URL can't bounce the server to an internal address."""
+    ips = {"public.example": "93.184.216.34", "internal.example": "10.1.2.3"}
+    monkeypatch.setattr(ingest.socket, "getaddrinfo", lambda host, *a, **k: [(2, 1, 6, "", (ips[host], 443))])
+    monkeypatch.setattr(ingest.requests, "get",
+                        lambda url, **k: _Resp({"location": "http://internal.example/secret"}, redirect=True))
+    with pytest.raises(IngestError, match="public"):
+        fetch(None, "https://public.example/video.mp4", tmp_path)
+
+
+def test_downloads_direct_video(monkeypatch, tmp_path):
+    monkeypatch.setattr(ingest.socket, "getaddrinfo", lambda *a, **k: [(2, 1, 6, "", ("93.184.216.34", 443))])
+    monkeypatch.setattr(ingest.requests, "get", lambda *a, **k: _Resp({"content-type": "video/mp4"}, body=b"\x00" * 2048))
+    p = fetch(None, "https://example.com/class.mp4", tmp_path)
+    assert p.exists() and p.stat().st_size == 2048
+
+
+def test_upload_wins_and_nothing_given(tmp_path):
+    f = tmp_path / "v.mp4"; f.write_bytes(b"x")
+    assert fetch(str(f), "https://example.com/x.mp4", tmp_path) == f
+    with pytest.raises(IngestError, match="Upload"):
+        fetch(None, "  ", tmp_path)
