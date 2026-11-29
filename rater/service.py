@@ -24,7 +24,9 @@ class JobResult:
 
 
 def error_html(msg: str) -> str:
-    return f"<p style='color:#dc2626'><b>Couldn't assess this recording.</b> {html_lib.escape(msg)}</p>"
+    return ("<div style='padding:10px 14px;border:1px solid color-mix(in srgb,#dc2626 45%,transparent);"
+            "border-radius:8px;background:color-mix(in srgb,#dc2626 8%,transparent)'>"
+            f"<b>Couldn't assess this recording.</b> {html_lib.escape(msg)}</div>")
 
 
 def run_assessment(upload_path: str | None, link: str | None, models, cfg: Config, cal: dict,

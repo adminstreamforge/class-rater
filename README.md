@@ -6,8 +6,8 @@ rates it **Poor, Average, Good or Excellent**, with timestamped evidence and con
 **Hosted app:** https://class-rater-koamyskfzvctc979uy3gdc.streamlit.app/ (Streamlit Community Cloud, free tier: if nobody has opened it for a while it sleeps;
 click "wake up" and give it a minute).
 
-No recording to hand? Paste this link into the app: it is a **synthetic** two-minute class made with computer voices
-(`scripts/make_mock_class.ps1`), so no real people are involved:
+No recording to hand? Click **Use the sample class** in the app, or paste this link: it is a **synthetic** two-minute
+class made with computer voices (`scripts/make_mock_class.ps1`), so no real people are involved:
 `https://raw.githubusercontent.com/adminstreamforge/class-rater/main/samples/mock_class.mp4`
 
 Everything runs inside the app's own server with open-source models. No recording, transcript, audio or frame is sent

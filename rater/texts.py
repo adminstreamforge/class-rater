@@ -2,13 +2,24 @@
 
 SAMPLE_LINK = "https://raw.githubusercontent.com/adminstreamforge/class-rater/main/samples/mock_class.mp4"
 
-INTRO = """# ♟️ Class Rater
-Upload a recording of an online chess class (or paste a Google Drive / direct video link). The app listens to and
-watches the class and rates it **Poor, Average, Good or Excellent**, with the evidence behind the rating.
+TAGLINE = ("Rates a recorded online chess class **Poor, Average, Good or Excellent**, and shows the moments in the "
+           "class behind the rating.")
 
-**Everything runs on this server with open-source models. Nothing is sent to any outside AI service, and the
-recording is deleted as soon as the report is ready.** This free server is slow: a 45-minute class takes about
-20 minutes (longer classes, longer), so keep this tab open while it works."""
+PRIVACY = ("Runs on this server with open-source models. Nothing is sent to an outside AI service, and the recording "
+           "is deleted as soon as the report is ready.")
+
+WAIT = ("This free server is slow: a 45-minute class takes about 20 minutes (longer classes, longer). Keep this tab "
+        "open while it works.")
+
+SAMPLE_HELP = "A synthetic two-minute class made with computer voices, so no real people are involved."
+
+NO_INPUT = "Add a class recording or paste a link to one first."
+
+# The Gradio front end shows these as Markdown blocks.
+INTRO = f"""# Class Rater
+{TAGLINE}
+
+**{PRIVACY}** {WAIT}"""
 
 TRY_IT = f"""No recording to hand? Paste this link to a **synthetic** two-minute class (computer voices, no real people):
 `{SAMPLE_LINK}`"""

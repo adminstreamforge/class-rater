@@ -6,5 +6,10 @@ maxMessageSize = 400
 [browser]
 gatherUsageStats = false
 
-[theme]
+# Separate light and dark sections keep Streamlit's light/dark switch (and the visitor's system setting) working;
+# a bare [theme] primaryColor would pin the app to light.
+[theme.light]
 primaryColor = "#2563eb"
+
+[theme.dark]
+primaryColor = "#3b82f6"

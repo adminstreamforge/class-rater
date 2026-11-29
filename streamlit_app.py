@@ -12,7 +12,7 @@ import streamlit as st
 from rater.pipeline import Config, Models
 from rater.rubric import load_calibration
 from rater.service import run_assessment
-from rater.texts import HOW, INTRO, TRY_IT
+from rater.texts import HOW, NO_INPUT, PRIVACY, SAMPLE_HELP, SAMPLE_LINK, TAGLINE, WAIT
 
 st.set_page_config(page_title="Class Rater", page_icon="♟️", layout="centered")
 
@@ -25,12 +25,11 @@ def resources():
     return cfg, models, load_calibration(), threading.Lock()   # one job at a time: 2 CPU cores, shared models
 
 
-st.markdown(INTRO)
-upload = st.file_uploader("Class recording (video file)", type=["mp4", "mkv", "mov", "webm", "m4v", "avi"])
-link = st.text_input("…or a link", placeholder="https://drive.google.com/file/d/…  or a direct .mp4 URL")
-st.caption(TRY_IT)
+def use_sample():
+    st.session_state["link"] = SAMPLE_LINK      # runs before the next script run, so the text box shows it
 
-if st.button("Assess the class", type="primary"):
+
+def assess(upload, link: str):
     cfg, models, cal, lock = resources()
     if not lock.acquire(blocking=False):
         st.info("Another class is being assessed right now. Yours will start as soon as it finishes.")
@@ -48,10 +47,31 @@ if st.button("Assess the class", type="primary"):
     finally:
         lock.release()
         shutil.rmtree(tmpdir, ignore_errors=True)
+    st.divider()
     st.html(result.html)
     if result.json_path:
         st.download_button("Download the full result (JSON)", data=Path(result.json_path).read_bytes(),
-                           file_name="class_assessment.json", mime="application/json")
+                           file_name="class_assessment.json", mime="application/json", icon=":material/download:")
+
+
+st.title("Class Rater")
+st.markdown(TAGLINE)
+st.caption(f":material/lock: {PRIVACY}")
+
+upload = st.file_uploader("Class recording (video file)", type=["mp4", "mkv", "mov", "webm", "m4v", "avi"])
+link = st.text_input("Or paste a link", key="link",
+                     placeholder="A Google Drive share link or a direct .mp4 URL")
+
+with st.container(horizontal=True, vertical_alignment="center"):
+    go = st.button("Assess the class", type="primary", key="assess")
+    st.button("Use the sample class", key="sample", on_click=use_sample, help=SAMPLE_HELP)
+st.caption(WAIT)
+
+if go:
+    if upload is None and not (link or "").strip():
+        st.warning(NO_INPUT)
+    else:
+        assess(upload, link)
 
 with st.expander("How it works and its limits"):
     st.markdown(HOW)

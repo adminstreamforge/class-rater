@@ -22,3 +22,19 @@ def test_streamlit_page_runs_and_reports_a_bad_link():
     assert not at.exception
     shown = " ".join(str(el.proto) for el in at.get("html"))
     assert "YouTube" in shown
+
+
+def test_streamlit_sample_button_fills_the_link():
+    from streamlit.testing.v1 import AppTest
+    from rater.texts import SAMPLE_LINK
+    at = AppTest.from_file("../streamlit_app.py", default_timeout=60).run()
+    at.button(key="sample").click().run()
+    assert not at.exception and at.text_input(key="link").value == SAMPLE_LINK
+
+
+def test_streamlit_asks_for_input_before_loading_models():
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file("../streamlit_app.py", default_timeout=60).run()
+    at.button(key="assess").click().run()
+    assert not at.exception
+    assert "recording or paste a link" in at.warning[0].value
