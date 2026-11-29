@@ -22,15 +22,16 @@ Upload a recording of an online chess class (or paste a Google Drive / direct vi
 watches the class and rates it **Poor, Average, Good or Excellent**, with the evidence behind the rating.
 
 **Everything runs on this server with open-source models. Nothing is sent to any outside AI service, and the
-recording is deleted as soon as the report is ready.** An hour-long class takes about 8–10 minutes on this free CPU,
-so keep this tab open while it works."""
+recording is deleted as soon as the report is ready.** An hour-long class takes roughly 5–8 minutes on this free
+CPU, so keep this tab open while it works."""
 
 HOW = """**How it works.** Speech is transcribed locally (Whisper), each stretch of speech is labelled teacher or child by
 voice, and sampled frames are checked for the teacher's face, camera-off tiles and lighting. Twenty-three measurements
-are grouped into five criteria taken from 8x8's own reviewer notes: opening & rapport (25%), individual attention &
-interaction (25%), warmth & energy (20%), closing & homework (15%), presence & AV quality (15%). Each measurement is
-scored against the values seen in labelled sample classes; measurements that didn't separate the sample classes are
-shown but not scored.
+are grouped into five criteria taken from 8x8's own reviewer notes, weighted by how often the notes raise them:
+opening & rapport (20%), individual attention & interaction (23%), warmth & energy (17%), closing & homework (23%),
+presence & AV quality (17%). Each measurement is scored against the values seen in labelled sample classes.
+Measurements that the app could not take reliably, or that did not separate the sample classes, are shown but not
+scored.
 
 **Limits.** Calibrated on only 10 labelled classes, so treat the rating as an informed second opinion. Wording-based
 signals are weaker for non-English classes (speech is translated) and when only parts of a very long class are

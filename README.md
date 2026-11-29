@@ -1,0 +1,160 @@
+---
+title: Class Rater
+emoji: ♟️
+colorFrom: green
+colorTo: gray
+sdk: gradio
+sdk_version: 6.32.0
+python_version: "3.11"
+app_file: app.py
+pinned: false
+license: mit
+short_description: Rates an online chess class recording from its audio and video
+---
+
+# Class Rater
+
+Upload a recording of an 8x8 online chess class for children (or paste a Google Drive / direct link) and the app
+rates it **Poor, Average, Good or Excellent**, with timestamped evidence and concrete suggestions.
+
+**Hosted app:** HOSTED_LINK
+
+Everything runs inside the app's own server with open-source models. No recording, transcript, audio or frame is sent
+to any outside AI service, and each recording is deleted as soon as its report is ready.
+
+## How it works
+
+```
+upload / link
+   │
+   ▼
+ingest ──► media ──► speech-to-text ──► who is speaking ──┐
+            │                                             ├──► 23 signals ──► rubric ──► report
+            └──────► frames ──► faces / camera / light ───┘
+```
+
+1. **Media**: ffmpeg extracts 16 kHz mono audio and one keyframe about every 6 seconds.
+2. **Speech-to-text**: faster-whisper (`base`, int8, CPU) with voice-activity detection and a chess-vocabulary hint
+   (without it Whisper hears "knight" as "night"). Non-English speech is translated to English and flagged.
+   Classes longer than about 88 minutes are transcribed in windows (opening, closing and samples in between).
+3. **Who is speaking**: a speaker-embedding model (WeSpeaker ResNet34, ONNX) fingerprints each stretch of speech;
+   the voice with the most speech is the teacher, other voices are children, and long stretches of another single
+   voice are treated as a played video. The app never reads anyone's name.
+4. **On screen**: OpenCV's YuNet face detector checks the full frame and Zoom's top-right speaker thumbnail; frames
+   are classed as screen share, full-screen speaker or camera-off tile; face brightness and sharpness are measured.
+5. **Signals**: 23 measurements, each with evidence (timestamp + quote or number), grouped into five criteria taken
+   from 8x8's own reviewer notes, weighted by how many of the 10 notes raise each one:
+
+   | Criterion | Weight | Examples of what is measured |
+   |---|---|---|
+   | Opening & rapport | 20% | greetings and children's voices in the first 6 minutes, small talk and introductions, how soon chess starts |
+   | Individual attention & interaction | 23% | teacher↔child turn switches per minute, children's share of talk, children called by name, questions answered |
+   | Warmth & energy | 17% | specific praise per minute, voice liveliness (pitch and loudness variation), pace |
+   | Closing & homework | 23% | homework set, recap, a proper goodbye |
+   | Presence & AV quality | 17% | teacher's face visible while teaching, camera-off time, lighting, sharpness, dead air, clipping |
+
+   Rapport and homework are spotted both by phrase lists and by meaning, using a small local sentence-embedding
+   model (bge-small, ONNX).
+6. **Rubric**: each signal is scored 0–4 against the median values of the labelled Poor / Average / Good /
+   Excellent sample classes; criterion scores are averaged and weighted; cut points between the classes' mean
+   scores give the band. A signal is **shown but not scored** when either check fails:
+   - *measurement check*: the app must rank the labelled classes like the same signal computed from Zoom's own
+     speaker-labelled transcript (Spearman ≥ 0.6);
+   - *label check*: the signal must rank the classes in the rater's order (Spearman ≥ 0.3).
+
+   Confidence drops near a band edge and with reliability flags (translation, partial transcription, few frames,
+   no voice split).
+
+**Why a rubric and not an LLM or a trained classifier?** The organiser cleared no external AI service, so a hosted
+LLM was out; a small local LLM on a free CPU is slow and can invent observations; and ten labelled classes are too
+few to train a classifier that does more than memorise them. A calibrated rubric uses the reviewer's own criteria,
+and every claim in the report can be traced to a moment in the class.
+
+## Results on the sample classes
+
+All numbers come from running the app's own pipeline on the 10 labelled recordings locally
+(details: [docs/validation.md](docs/validation.md), [docs/speaker-validation.md](docs/speaker-validation.md)).
+
+**Leave-one-out** (each class rated by a rubric calibrated on the other nine): **3/10 exact, 8/10 within one band**,
+and the held-out scores rank the classes in the rater's order with Spearman ρ = **+0.61**. Both Excellent classes are
+recognised; Poor and Average are the hardest to tell apart (their mean scores are 1.24 and 1.37 out of 4).
+With two examples per band this is indicative, not proof.
+
+**What carried information** (ρ with the rater's order, in the expected direction):
+
+| Signal | ρ | | Signal | ρ |
+|---|---|---|---|---|
+| children's turns in the first 6 minutes | +0.72 | | questions per minute | +0.66 |
+| rapport / introductions before the lesson | +0.70 | | homework set in the last 15 minutes | +0.54 |
+| teacher↔child turn switches per minute | +0.56 | | dead air (less is better) | +0.54 |
+
+**Signals that mislead or don't help**, and are deliberately not scored:
+
+- **The 8x8 backdrop**: the reviewer notes it as present in seven of the ten classes, weak ones included, and absent in only one, so it barely separates them. Not measured.
+- **The teacher's identity**: the demo teachers also teach labelled classes. The app never reads a name.
+- **Greeting count** (ρ +0.26): every teacher says hello; what separates classes is small talk and introductions.
+- **Children called by name** (ρ +0.08): measured reliably (it agrees with Zoom's transcripts at 0.71), but
+  teachers in every band do it, including weak ones.
+- **Voice pitch variation** (ρ −0.61): the opposite of the "energetic voice" intuition. In mixed Zoom audio it
+  mostly picks up children and played videos, so it is shown but not scored.
+- **Children's share of talk, answered questions, spread of children's talk**: the app could not measure these
+  the way Zoom's transcript does (agreement ≤ 0.44), so they are shown only.
+- **Class length**: the longest class (89 minutes) is a Poor one.
+
+**Teacher vs child voices**: teacher talk share is within ±0.10 of Zoom's speaker labels for 7 of 12 classes
+(mean error 0.094). Children's short replies on a mixed Zoom track are the hard part.
+
+**Speed**: on this laptop at 2 CPU threads (the Space's setting) a 44-minute class took about 2 minutes end to end;
+the free Space CPU is slower, so expect roughly 5–8 minutes for an hour-long class.
+
+## What went wrong along the way (and became tests)
+
+- A chess-vocabulary hint for Whisper fixed "knight" on a synthetic class but, on real audio, made transcription
+  3.2× slower and lost 29% of the words. Removed; "night" is read as the piece in the text step instead.
+- The language check listened to the opening only and called an English class with Malayalam small talk
+  "Malayalam". It now votes across five windows of the class.
+- "Homework" mentions in one Average class were all the teacher *asking about last week's homework*; the rater
+  wanted homework *given*. Homework now counts only when set in the last 15 minutes.
+- The sentence-meaning model rated "now let us solve a puzzle" as more homework-like than a real homework line,
+  so homework detection is phrase-only; meaning-based matching is kept for rapport, where it works.
+- A played video's narrator was being counted as a child; voices that talk in long unbroken runs are now media.
+
+## Run it locally
+
+Needs Python 3.11 and ffmpeg on the PATH.
+
+```bash
+python -m venv .venv
+.venv/Scripts/python -m pip install -r requirements.txt     # macOS/Linux: .venv/bin/python
+.venv/Scripts/python app.py                                  # open http://127.0.0.1:7860
+```
+
+Tests (synthetic data only): `pip install -r requirements-dev.txt` then `python -m pytest`.
+
+Re-calibrating on your own labelled recordings (folders named `excellent/`, `good/`, `average/`, `weak/`,
+`quality issue/`, each with `.mp4` and optional Zoom `.vtt`):
+
+```bash
+python scripts/extract_samples.py "<dataset folder>"     # writes data/ (git-ignored)
+python scripts/validate_speakers.py --write docs/speaker-validation.md
+python scripts/calibrate.py                              # writes rater/calibration.json + docs/validation.md
+```
+
+`scripts/make_mock_class.ps1` builds a synthetic two-voice class with Windows text-to-speech for safe end-to-end tests.
+
+## Privacy
+
+- No external AI services; all models run in-process.
+- Uploaded and downloaded recordings and all intermediate files (audio, frames) are deleted when the job ends,
+  and Gradio's file cache is purged every 30 minutes.
+- No sample recording, transcript, frame or name is in this repository. `rater/calibration.json` holds only
+  numbers keyed by anonymous ids (`excellent-1`, `weak-2`, …).
+
+## Models and licences
+
+| Model | Use | Licence |
+|---|---|---|
+| Whisper base (via faster-whisper / CTranslate2) | speech-to-text | MIT |
+| WeSpeaker ResNet34-LM (ONNX, via sherpa-onnx) | speaker embeddings | Apache-2.0 |
+| YuNet (OpenCV Zoo) | face detection | MIT |
+| BAAI bge-small-en-v1.5 (via fastembed) | sentence meaning | MIT |
