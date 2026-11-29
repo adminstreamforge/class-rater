@@ -101,8 +101,10 @@ per band all of this is indicative, not proof.
 **Teacher vs child voices**: teacher talk share is within ±0.10 of Zoom's speaker labels for 7 of 12 classes
 (mean error 0.094). Children's short replies on a mixed Zoom track are the hard part.
 
-**Speed**: on this laptop at 2 CPU threads (the Space's setting) a 44-minute class took about 2 minutes end to end;
-the free Space CPU is slower, so expect roughly 5–8 minutes for an hour-long class.
+**Speed and memory**: on the hosted app a 47-minute synthetic class (`test-media` release) took about 5 minutes end
+to end; real classes have more speech, so allow 10 minutes or more for an hour-long class. Speech is transcribed in
+pieces of about 5 minutes, cut at quiet moments: decoding a 45-minute class in one call peaked at 3.5 GB and the free
+host (about 2.7 GB) killed the app; in pieces the same class peaks under 1 GB.
 
 ## What went wrong along the way (and became tests)
 
@@ -115,6 +117,9 @@ the free Space CPU is slower, so expect roughly 5–8 minutes for an hour-long c
 - The sentence-meaning model rated "now let us solve a puzzle" as more homework-like than a real homework line,
   so homework detection is phrase-only; meaning-based matching is kept for rapport, where it works.
 - A played video's narrator was being counted as a child; voices that talk in long unbroken runs are now media.
+- After deploying: every Google Drive link failed, because gdown 6 dropped an argument the code passed and a
+  catch-all reported it as a sharing problem. Drive files now download through Drive's direct link. And a real
+  45-minute class crashed the hosted app by running out of memory (see Speed and memory).
 
 ## Run it locally
 
