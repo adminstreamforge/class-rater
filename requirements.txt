@@ -9,3 +9,4 @@ requests>=2.32
 pyyaml==6.0.4
 numpy>=1.26,<3
 gradio==6.32.0
+streamlit==1.67.0

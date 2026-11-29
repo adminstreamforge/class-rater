@@ -1,23 +1,14 @@
----
-title: Class Rater
-emoji: ♟️
-colorFrom: green
-colorTo: gray
-sdk: gradio
-sdk_version: 6.32.0
-python_version: "3.11"
-app_file: app.py
-pinned: false
-license: mit
-short_description: Rates an online chess class recording from its audio and video
----
-
 # Class Rater
 
 Upload a recording of an 8x8 online chess class for children (or paste a Google Drive / direct link) and the app
 rates it **Poor, Average, Good or Excellent**, with timestamped evidence and concrete suggestions.
 
-**Hosted app:** HOSTED_LINK
+**Hosted app:** HOSTED_LINK (Streamlit Community Cloud, free tier: if nobody has opened it for a while it sleeps;
+click "wake up" and give it a minute).
+
+No recording to hand? Paste this link into the app: it is a **synthetic** two-minute class made with computer voices
+(`scripts/make_mock_class.ps1`), so no real people are involved:
+`https://raw.githubusercontent.com/adminstreamforge/class-rater/main/samples/mock_class.mp4`
 
 Everything runs inside the app's own server with open-source models. No recording, transcript, audio or frame is sent
 to any outside AI service, and each recording is deleted as soon as its report is ready.
@@ -132,8 +123,11 @@ Needs Python 3.11 and ffmpeg on the PATH.
 ```bash
 python -m venv .venv
 .venv/Scripts/python -m pip install -r requirements.txt     # macOS/Linux: .venv/bin/python
-.venv/Scripts/python app.py                                  # open http://127.0.0.1:7860
+.venv/Scripts/python -m streamlit run streamlit_app.py      # the hosted front end, http://localhost:8501
+.venv/Scripts/python app.py                                  # or the Gradio front end, http://127.0.0.1:7860
 ```
+
+Both front ends are thin: they call `rater/service.py`, which runs one job and never raises.
 
 Tests (synthetic data only): `pip install -r requirements-dev.txt` then `python -m pytest`.
 
@@ -148,11 +142,18 @@ python scripts/calibrate.py                              # writes rater/calibrat
 
 `scripts/make_mock_class.ps1` builds a synthetic two-voice class with Windows text-to-speech for safe end-to-end tests.
 
+## Hosting
+
+Hosted on Streamlit Community Cloud from this repository (`streamlit_app.py`, Python 3.11; `packages.txt` installs
+ffmpeg). The app runs one assessment at a time on the free tier's 2 CPU cores. It was first built for a free
+Hugging Face Space, but Hugging Face now requires a paid plan for Gradio Spaces, so the Gradio front end (`app.py`)
+is kept for local use.
+
 ## Privacy
 
 - No external AI services; all models run in-process.
 - Uploaded and downloaded recordings and all intermediate files (audio, frames) are deleted when the job ends,
-  and Gradio's file cache is purged every 30 minutes.
+  and only the latest result file is kept (Gradio's file cache is purged every 30 minutes when running `app.py`).
 - No sample recording, transcript, frame or name is in this repository. `rater/calibration.json` holds only
   numbers keyed by anonymous ids (`excellent-1`, `weak-2`, …).
 

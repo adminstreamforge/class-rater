@@ -1,0 +1,10 @@
+[server]
+# class recordings run 50-350 MB
+maxUploadSize = 1024
+maxMessageSize = 400
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+primaryColor = "#2563eb"

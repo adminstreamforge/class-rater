@@ -28,3 +28,6 @@ flagged/
 # Plan-execution scratch (ledger, briefs)
 .superpowers/
 mock/
+
+# The one media file allowed: a synthetic class (Windows TTS voices, no real people)
+!samples/mock_class.mp4
