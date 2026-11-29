@@ -33,8 +33,8 @@ class Config:
     frame_every_s: float = 6.0
     max_frames: int = 900
     speaker_model: str = "wespeaker_en_voxceleb_resnet34_LM.onnx"
-    teacher_sim: float = 0.7               # tuned by scripts/validate_speakers.py
-    cluster_threshold: float = 0.45        # tuned by scripts/validate_speakers.py
+    cluster_threshold: float = 0.5         # docs/speaker-validation.md
+    min_gap: float = 0.15                  # below this the class is treated as one voice
     semantic_threshold: dict = field(default_factory=lambda: {"rapport": 0.78})   # homework is phrase-only
 
 
@@ -128,7 +128,7 @@ def analyse(video: Path, workdir: Path, models, cfg: Config, progress: Progress)
     t = time.time()
     progress(0.72, "Telling the teacher's voice from the children's")
     emb = embed_segments(audio, tr.segments, models.embedder) if tr.segments else {}
-    assign_roles(tr.segments, emb, cfg.teacher_sim, cfg.cluster_threshold)
+    assign_roles(tr.segments, emb, cfg.cluster_threshold, cfg.min_gap)
     tm["speakers"] = time.time() - t
     t = time.time()
     progress(0.80, "Checking the teacher on camera")

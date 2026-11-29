@@ -46,11 +46,31 @@ def embed_segments(audio: np.ndarray, segments: list[Segment], embedder: Speaker
     return out
 
 
+def _otsu(x: np.ndarray, w: np.ndarray) -> tuple[float, float]:
+    """Weighted Otsu cut on 1-D similarities. Returns (threshold, gap between the two group means)."""
+    best, thr, gap = -1.0, float(np.median(x)), 0.0
+    for t in np.linspace(float(x.min()), float(x.max()), 200)[1:-1]:
+        lo = x < t
+        wl, wh = float(w[lo].sum()), float(w[~lo].sum())
+        if wl == 0 or wh == 0:
+            continue
+        ml, mh = np.average(x[lo], weights=w[lo]), np.average(x[~lo], weights=w[~lo])
+        v = wl * wh * (mh - ml) ** 2
+        if v > best:
+            best, thr, gap = v, float(t), float(mh - ml)
+    return thr, gap
+
+
 def assign_roles(segments: list[Segment], embeddings: dict[int, np.ndarray],
-                 teacher_sim: float = 0.7, cluster_threshold: float = 0.45) -> None:
-    """Cluster voices; the cluster with the most speech is the teacher. A segment outside that cluster
-    still counts as teacher when it is very close to the teacher's average voice (rescues short, noisy
-    snippets). Thresholds are tuned against the Zoom speaker labels (scripts/validate_speakers.py)."""
+                 cluster_threshold: float = 0.5, min_gap: float = 0.15) -> None:
+    """Label segments teacher / child / media / unknown.
+
+    1. Cluster the voices; the cluster with the most speech seeds the teacher's voice.
+    2. Other voices speaking in long unbroken runs are a played video (media).
+    3. Each segment's similarity to the teacher's voice is split into two groups with a cut chosen per class
+       (Otsu), re-estimating the teacher voice twice. If the two groups are not clearly apart (gap < min_gap),
+       there is effectively one voice and everything is teacher.
+    Validated against Zoom speaker labels in scripts/validate_speakers.py (docs/speaker-validation.md)."""
     for s in segments:
         s.role = "unknown"
     idx = sorted(embeddings)
@@ -66,13 +86,44 @@ def assign_roles(segments: list[Segment], embeddings: dict[int, np.ndarray],
     for i, lab in zip(idx, labels):
         dur[lab] += segments[i].duration
     teacher = max(dur, key=dur.get)
+    media = _media_clusters(segments, idx, labels, teacher)
+    keep = np.array([lab not in media for lab in labels])
+    w = np.array([segments[i].duration for i in idx])
     centroid = X[labels == teacher].mean(axis=0)
     centroid /= np.linalg.norm(centroid) + 1e-12
-    sims = X @ centroid
-    media = set()
-    for lab in set(labels) - {teacher}:
-        d = [segments[i].duration for i, l2 in zip(idx, labels) if l2 == lab]
-        if sum(d) >= 60 and float(np.median(d)) >= 4.0:
-            media.add(lab)
+    thr, gap = -1.0, 0.0
+    for step in range(3):                   # refine the teacher voice; judge separation only on the final split
+        sims = X @ centroid
+        thr, gap = _otsu(sims[keep], w[keep]) if keep.sum() >= 2 else (-1.0, 0.0)
+        m = (sims >= thr) & keep
+        if step == 2 or not m.any():
+            break
+        centroid = (X[m] * w[m, None]).sum(axis=0)
+        centroid /= np.linalg.norm(centroid) + 1e-12
+    if gap < min_gap:
+        thr = -1.0                          # one voice: everything that isn't media is the teacher
     for i, lab, sim in zip(idx, labels, sims):
-        segments[i].role = "teacher" if lab == teacher or sim >= teacher_sim else ("media" if lab in media else "child")
+        segments[i].role = "media" if lab in media else ("teacher" if sim >= thr else "child")
+
+
+MEDIA_MIN_S = 60.0       # a played video has at least a minute of one other voice ...
+MEDIA_RUN_P90_S = 30.0   # ... speaking in long unbroken runs (samples: media 48-79 s; children <= 9 s; teacher bits <= 13 s)
+
+
+def _media_clusters(segments: list[Segment], idx: list[int], labels, teacher) -> set:
+    """Non-teacher voices that talk in long runs without anyone else in between: video narration, not children."""
+    order = sorted(range(len(idx)), key=lambda k: segments[idx[k]].start)
+    runs: dict = defaultdict(list)
+    cur, run = None, 0.0
+    for k in order:
+        lab, d = labels[k], segments[idx[k]].duration
+        if lab == cur:
+            run += d
+        else:
+            if cur is not None:
+                runs[cur].append(run)
+            cur, run = lab, d
+    if cur is not None:
+        runs[cur].append(run)
+    return {lab for lab, rs in runs.items()
+            if lab != teacher and sum(rs) >= MEDIA_MIN_S and float(np.percentile(rs, 90)) >= MEDIA_RUN_P90_S}

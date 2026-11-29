@@ -48,3 +48,4 @@ def test_default_config_matches_benchmark_and_rulings():
     c = Config()
     assert c.whisper_model == "base" and c.asr_budget_s == 5300
     assert c.semantic_threshold == {"rapport": 0.78}
+    assert c.cluster_threshold == 0.5 and c.min_gap == 0.15 and not hasattr(c, "teacher_sim")
